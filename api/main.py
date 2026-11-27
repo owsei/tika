@@ -1,0 +1,435 @@
+import os
+import httpx
+import psycopg
+
+from psycopg.types.json import Jsonb
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import Query
+from ollama_service import generate_response, generate_embedding
+from chunking import split_text
+
+
+# Configuracion
+TIKA_URL = os.getenv("TIKA_URL", "http://localhost:9998")
+
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://tika_user:password@localhost:5432/tika_db"
+)
+
+MAX_FILE_SIZE = 25 * 1024 * 1024
+
+app = FastAPI(
+    title="Document Processing API",
+    description="Extraccion y almacenamiento documental",
+    version="2.0.0"
+)
+
+
+def get_db_connection():
+    return psycopg.connect(DATABASE_URL)
+
+@app.get("/")
+async def default():
+    return {
+        "message": "Welcome to the Document Processing API",
+        "ollama_url": os.getenv("OLLAMA_URL"),
+        "chat_model": os.getenv("OLLAMA_CHAT_MODEL"),
+        "embed_model": os.getenv("OLLAMA_EMBED_MODEL")
+    }
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "service": "tika-api"
+    }
+
+@app.get("/health/tika")
+async def tika_health():
+
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{TIKA_URL}/version")
+            response.raise_for_status()
+
+            return {
+                "status": "connected",
+                "tika_version": response.text
+            }
+
+    except httpx.HTTPError as error:
+        raise HTTPException(status_code=503, detail=str(error))
+
+@app.get("/health/database")
+async def database_health():
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT version()")
+                version = cur.fetchone()[0]
+
+        return {
+            "status": "connected",
+            "database_version": version
+        }
+
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail=str(error))
+
+@app.get("/health/ollama")
+async def ollama_health():
+
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{os.getenv('OLLAMA_URL')}/api/version")
+            response.raise_for_status()
+
+            return {
+                "status": "connected",
+                "ollama_version": response.text
+            }
+
+    except httpx.HTTPError as error:
+        raise HTTPException(status_code=503, detail=str(error))
+
+@app.post("/extract")
+async def extract_document(file: UploadFile = File(...)):
+
+    content = await file.read()
+
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="El archivo esta vacio"
+        )
+
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="El archivo supera los 25 MB"
+        )
+
+    try:
+        async with httpx.AsyncClient(timeout=120) as client:
+
+            # Extraer texto
+            text_response = await client.put(
+                f"{TIKA_URL}/tika",
+                content=content,
+                headers={
+                    "Content-Type": "application/octet-stream",
+                    "Accept": "text/plain"
+                }
+            )
+
+            text_response.raise_for_status()
+
+            # Extraer metadatos
+            metadata_response = await client.put(
+                f"{TIKA_URL}/meta",
+                content=content,
+                headers={
+                    "Content-Type": "application/octet-stream",
+                    "Accept": "application/json"
+                }
+            )
+
+            metadata_response.raise_for_status()
+
+            extracted_text = text_response.text
+            metadata = metadata_response.json()
+
+        # Guardar en PostgreSQL
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                cur.execute(
+                    """
+                    INSERT INTO documents (
+                        filename,
+                        content_type,
+                        file_size,
+                        extracted_text,
+                        metadata
+                    )
+                    VALUES (%s, %s, %s, %s, %s)
+                    RETURNING id
+                    """,
+                    (
+                        file.filename or "documento",
+                        file.content_type,
+                        len(content),
+                        extracted_text,
+                        Jsonb(metadata)
+                    )
+                )
+
+                document_id = cur.fetchone()[0]
+
+        return {
+            "id": document_id,
+            "filename": file.filename,
+            "size": len(content),
+            "text": extracted_text,
+            "metadata": metadata,
+            "stored": True
+        }
+
+    except httpx.HTTPError as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Error de Tika: {str(error)}"
+        )
+
+    except psycopg.Error as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error de PostgreSQL: {str(error)}"
+        )
+
+    finally:
+        await file.close()
+
+@app.get("/documents")
+async def list_documents():
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                cur.execute(
+                    """
+                    SELECT id, filename, content_type,
+                           file_size, created_at
+                    FROM documents
+                    ORDER BY created_at DESC
+                    """
+                )
+
+                rows = cur.fetchall()
+
+        return [
+            {
+                "id": row[0],
+                "filename": row[1],
+                "content_type": row[2],
+                "file_size": row[3],
+                "created_at": row[4]
+            }
+            for row in rows
+        ]
+
+    except psycopg.Error as error:
+        raise HTTPException(status_code=500, detail=str(error))
+
+@app.get("/documents/search")
+async def search_documents(
+    q: str | None = Query(default=None, description="Texto a buscar"),
+    filename: str | None = Query(default=None),
+    content_type: str | None = Query(default=None),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0)
+):
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                sql="""
+                    SELECT
+                        id,
+                        filename,
+                        content_type,
+                        file_size,
+                        created_at,
+                        CASE
+                            WHEN %s::text IS NULL THEN 0
+                            ELSE ts_rank(
+                                search_vector,
+                                plainto_tsquery('spanish', %s)
+                            )
+                        END AS relevance
+                    FROM documents
+                    WHERE
+                        (%s::text IS NULL OR
+                            search_vector @@ plainto_tsquery('spanish', %s))
+                    AND
+                        (%s::text IS NULL OR filename ILIKE %s)
+                    AND
+                        (%s::text IS NULL OR content_type ILIKE %s)
+                    ORDER BY relevance DESC, created_at DESC
+                    LIMIT %s OFFSET %s
+                    """
+                print(sql, (
+                            q, q,
+                            q, q,
+                            filename, f"%{filename}%" if filename else None,
+                            content_type, f"%{content_type}%" if content_type else None,
+                            limit, offset
+                        ))
+                cur.execute(
+                    sql,
+                    (
+                        q, q,
+                        q, q,
+                        filename, f"%{filename}%" if filename else None,
+                        content_type, f"%{content_type}%" if content_type else None,
+                        limit, offset
+                    )
+                )
+                
+                rows = cur.fetchall()
+
+        return {
+            "total_returned": len(rows),
+            "limit": limit,
+            "offset": offset,
+            "results": [
+                {
+                    "id": row[0],
+                    "filename": row[1],
+                    "content_type": row[2],
+                    "file_size": row[3],
+                    "created_at": row[4],
+                    "relevance": float(row[5])
+                }
+                for row in rows
+            ]
+        }
+
+    except psycopg.Error as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error buscando documentos: {str(error)}"
+        )
+
+@app.delete("/documents/{document_id}")
+async def delete_document(document_id: int):
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                cur.execute(
+                    """
+                    DELETE FROM documents
+                    WHERE id = %s
+                    RETURNING id, filename
+                    """,
+                    (document_id,)
+                )
+
+                row = cur.fetchone()
+
+        if row is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Documento no encontrado"
+            )
+
+        return {
+            "deleted": True,
+            "id": row[0],
+            "filename": row[1]
+        }
+
+    except psycopg.Error as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error eliminando documento: {str(error)}"
+        )
+
+@app.get("/documents/{document_id}")
+async def get_document(document_id: int):
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                cur.execute(
+                    """
+                    SELECT id, filename, content_type,
+                           file_size, extracted_text,
+                           metadata, created_at
+                    FROM documents
+                    WHERE id = %s
+                    """,
+                    (document_id,)
+                )
+
+                row = cur.fetchone()
+
+        if row is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Documento no encontrado"
+            )
+
+        return {
+            "id": row[0],
+            "filename": row[1],
+            "content_type": row[2],
+            "file_size": row[3],
+            "text": row[4],
+            "metadata": row[5],
+            "created_at": row[6]
+        }
+
+    except psycopg.Error as error:
+        raise HTTPException(status_code=500, detail=str(error))
+
+@app.post("/ai/test")
+async def test_ai():
+    answer = await generate_response(
+        "Explica brevemente qué es Apache Tika."
+    )
+
+    return {
+        "model": "qwen2.5:3b",
+        "response": answer
+    }
+
+
+@app.post("/ai/embedding/test")
+async def test_embedding():
+    vector = await generate_embedding(
+        "Apache Tika extrae información de documentos."
+    )
+
+    return {
+        "model": "nomic-embed-text",
+        "dimensions": len(vector),
+        "embedding_preview": vector[:5]
+    }
+
+
+@app.post("/ai/chunk/test")
+async def test_chunking():
+    sample_text = """
+    Apache Tika es una herramienta para detectar y extraer
+    metadatos y texto estructurado de diferentes documentos.
+
+    Permite trabajar con documentos PDF, Microsoft Word,
+    Excel y muchos otros formatos.
+
+    En nuestro proyecto utilizaremos Apache Tika para
+    extraer el contenido antes de almacenarlo en PostgreSQL.
+    """ * 30
+
+    chunks = split_text(sample_text)
+
+    return {
+        "total_characters": len(sample_text),
+        "total_chunks": len(chunks),
+        "chunks": [
+            {
+                "index": i,
+                "length": len(chunk),
+                "content": chunk
+            }
+            for i, chunk in enumerate(chunks)
+        ]
+    }

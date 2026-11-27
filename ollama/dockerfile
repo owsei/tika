@@ -1,0 +1,11 @@
+FROM ollama/ollama:latest
+
+RUN ollama serve
+RUN ollama --version
+RUN ollama list
+RUN ollama pull qwen2.5-coder:7b
+RUN ollama pull nomic-embed-text
+
+EXPOSE 11434
+
+CMD ["ollama", "serve"]

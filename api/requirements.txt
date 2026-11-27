@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+httpx
+python-multipart
+psycopg[binary]
+docling[audio,asr.vlm.vlm.easyocr,tesserorc,ocrmac,htmlrender,rapidocr]
+docling-slim[feat-ocr-nemotron]
+docling-graph
+marker-pdf[full]
+unstructured
+markitdown[all]
+firecrawl-anydoc

@@ -1,0 +1,83 @@
+
+services:
+
+  # Motor de extracción documental
+  tika:
+    image: apache/tika:4.2.0-2-full
+    container_name: tika
+    hostname: tika
+    restart: unless-stopped
+    ports:
+      - "9998:9998"
+    networks:
+      - tika-net
+
+  # Base de datos documental
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: tika-postgres
+    hostname: tika-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - tika-net
+
+  # API desarrollada con Python
+  api:
+    build:
+      context: ./api
+    container_name: tika-api
+    hostname: tika-api
+    restart: unless-stopped
+    user: "${UID}:${GID}"
+    ports:
+      - "8000:8000"
+    environment:
+      TIKA_URL: http://tika:9998
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      OLLAMA_URL: http://127.0.0.1:11434
+      OLLAMA_CHAT_MODEL: qwen2.5-coder:7b
+      OLLAMA_EMBED_MODEL: nomic-embed-text
+    volumes:
+      - ./documents:/app/documents
+    depends_on:
+      - tika
+      - postgres
+      # - ollama
+    networks:
+      - tika-net
+
+  # ollama:
+  #   build:
+  #     context: ./ollama
+  #   container_name: ollama
+  #   hostname: ollama
+  #   restart: unless-stopped
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   # gpus: all
+  #   networks:
+  #     - tika-net
+
+networks:
+  tika-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  ollama_data:
