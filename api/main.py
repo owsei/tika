@@ -5,12 +5,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi import Query
-from ollama_service import (
-    CHAT_MODEL,
-    OLLAMA_EMBED_MODEL,
-    generate_embedding,
-    generate_response,
-)
+from ollama_service import (CHAT_MODEL,OLLAMA_EMBED_MODEL,generate_embedding,generate_response)
 from chunking import split_text
 
 
