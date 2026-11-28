@@ -419,3 +419,113 @@ async def get_document(document_id: int):
         raise HTTPException(status_code=500, detail=str(error))
 
 
+
+@app.post("/ai/embedding/process/{document_id}")
+async def process_document_embeddings(document_id: int):
+
+    try:
+        # 1. Recuperar el texto del documento
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT extracted_text
+                    FROM documents
+                    WHERE id = %s
+                    """,
+                    (document_id,)
+                )
+
+                row = cur.fetchone()
+
+        if row is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Documento no encontrado"
+            )
+
+        extracted_text = row[0] or ""
+
+        if not extracted_text.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="El documento no contiene texto para procesar"
+            )
+
+        # 2. Dividir el texto en fragmentos
+        chunks = split_text(extracted_text)
+
+        # 3. Generar un embedding para cada fragmento
+        embeddings = []
+
+        for chunk in chunks:
+            vector = await generate_embedding(chunk)
+
+            if len(vector) != 768:
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Dimensiones incorrectas: {len(vector)}"
+                )
+
+            # Convertir la lista Python a formato vector de PostgreSQL
+            vector_string = "[" + ",".join(
+                str(float(value)) for value in vector
+            ) + "]"
+
+            embeddings.append(vector_string)
+
+        # 4. Guardar fragmentos y embeddings
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                # Eliminar los fragmentos anteriores de este documento
+                cur.execute(
+                    """
+                    DELETE FROM document_chunks
+                    WHERE document_id = %s
+                    """,
+                    (document_id,)
+                )
+
+                # Insertar los nuevos fragmentos y sus vectores
+                cur.executemany(
+                    """
+                    INSERT INTO document_chunks (
+                        document_id,
+                        chunk_index,
+                        content,
+                        embedding
+                    )
+                    VALUES (%s, %s, %s, %s::vector)
+                    """,
+                    [
+                        (
+                            document_id,
+                            index,
+                            chunk,
+                            embeddings[index]
+                        )
+                        for index, chunk in enumerate(chunks)
+                    ]
+                )
+
+        # 5. Devolver el resultado
+        return {
+            "document_id": document_id,
+            "total_chunks": len(chunks),
+            "total_embeddings": len(embeddings),
+            "dimensions": 768,
+            "stored": True
+        }
+
+    except httpx.HTTPError as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Error comunicando con Ollama: {str(error)}"
+        )
+
+    except psycopg.Error as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error de PostgreSQL: {str(error)}"
+        )

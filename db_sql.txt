@@ -1,0 +1,119 @@
+SELECT version();
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+SELECT *
+FROM pg_extension
+WHERE extname = 'vector';
+
+
+
+
+CREATE TABLE documents (
+    id BIGSERIAL PRIMARY KEY,
+    filename VARCHAR(500) NOT NULL,
+    content_type VARCHAR(150),
+    file_size BIGINT NOT NULL,
+    extracted_text TEXT,
+    metadata JSONB,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Indice para buscar documentos por nombre
+CREATE INDEX idx_documents_filename
+ON documents(filename);
+
+-- Indice para consultar los metadatos JSON
+CREATE INDEX idx_documents_metadata
+ON documents USING GIN(metadata);
+
+SELECT *
+FROM documents
+WHERE extracted_text LIKE '%Temperatura%';
+
+
+
+
+ALTER TABLE documents
+ADD COLUMN search_vector TSVECTOR;
+
+
+-- Generar el contenido del indice para documentos existentes
+UPDATE documents
+SET search_vector =
+    to_tsvector('spanish', COALESCE(filename, '') || ' ' ||
+                           COALESCE(extracted_text, ''));
+
+-- Crear indice GIN
+CREATE INDEX idx_documents_search
+ON documents USING GIN(search_vector);
+
+
+
+
+CREATE OR REPLACE FUNCTION update_document_search()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.search_vector :=
+        to_tsvector(
+            'spanish',
+            COALESCE(NEW.filename, '') || ' ' ||
+            COALESCE(NEW.extracted_text, '')
+        );
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER documents_search_update
+BEFORE INSERT OR UPDATE OF filename, extracted_text
+ON documents
+FOR EACH ROW
+EXECUTE FUNCTION update_document_search();
+
+
+SELECT *
+FROM documents
+WHERE search_vector @@
+      plainto_tsquery('spanish', 'sensores temperatura');
+
+
+
+SELECT
+    id,
+    filename,
+    ts_rank(
+        search_vector,
+        plainto_tsquery('spanish', 'sensores')
+    ) AS relevancia
+FROM documents
+WHERE search_vector @@
+      plainto_tsquery('spanish', 'sensores')
+ORDER BY relevancia DESC;
+
+
+CREATE TABLE document_chunks (
+    id BIGSERIAL PRIMARY KEY,
+
+    document_id BIGINT NOT NULL
+        REFERENCES documents(id)
+        ON DELETE CASCADE,
+
+    chunk_index INTEGER NOT NULL,
+
+    content TEXT NOT NULL,
+
+    embedding VECTOR(768),
+
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE(document_id, chunk_index)
+);
+
+
+
+CREATE INDEX idx_document_chunks_embedding
+ON document_chunks
+USING hnsw (embedding vector_cosine_ops);
+
+
