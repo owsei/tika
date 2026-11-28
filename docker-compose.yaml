@@ -39,6 +39,7 @@ services:
   api:
     build:
       context: ./api
+      dockerfile: dockerfile
     container_name: tika-api
     hostname: tika-api
     restart: unless-stopped
@@ -48,31 +49,44 @@ services:
     environment:
       TIKA_URL: http://tika:9998
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      OLLAMA_URL: http://127.0.0.1:11434
+      OLLAMA_URL: http://ollama:11434
       OLLAMA_CHAT_MODEL: qwen2.5-coder:7b
       OLLAMA_EMBED_MODEL: nomic-embed-text
     volumes:
       - ./documents:/app/documents
     depends_on:
-      - tika
-      - postgres
-      # - ollama
+      tika:
+        condition: service_started
+      postgres:
+        condition: service_started
+      ollama:
+        condition: service_healthy
     networks:
       - tika-net
 
-  # ollama:
-  #   build:
-  #     context: ./ollama
-  #   container_name: ollama
-  #   hostname: ollama
-  #   restart: unless-stopped
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   # gpus: all
-  #   networks:
-  #     - tika-net
+  ollama:
+    build:
+      context: ./ollama
+      dockerfile: dockerfile
+    container_name: ollama
+    hostname: ollama
+    restart: unless-stopped
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    # gpus: all
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q 'qwen2.5-coder:7b' && ollama list | grep -q 'nomic-embed-text'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+    networks:
+      - tika-net
 
 networks:
   tika-net:

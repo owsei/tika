@@ -1,11 +1,7 @@
 FROM ollama/ollama:latest
 
-RUN ollama serve
-RUN ollama --version
-RUN ollama list
-RUN ollama pull qwen2.5-coder:7b
-RUN ollama pull nomic-embed-text
+COPY pull-models.sh /usr/local/bin/pull-models.sh
+RUN chmod +x /usr/local/bin/pull-models.sh
 
 EXPOSE 11434
-
-CMD ["ollama", "serve"]
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/pull-models.sh"]

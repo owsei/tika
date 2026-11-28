@@ -24,10 +24,7 @@ RUN mkdir -p /app/documents
 RUN useradd --create-home appuser \
     && chown -R appuser:appuser /app
 
-USER root
-
-# RUN curl -s http://ollama:11434/api/version
-
+USER appuser
 
 EXPOSE 8000
 

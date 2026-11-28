@@ -5,7 +5,12 @@ import psycopg
 from psycopg.types.json import Jsonb
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi import Query
-from ollama_service import generate_response, generate_embedding
+from ollama_service import (
+    CHAT_MODEL,
+    OLLAMA_EMBED_MODEL,
+    generate_embedding,
+    generate_response,
+)
 from chunking import split_text
 
 
@@ -79,21 +84,58 @@ async def database_health():
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail=str(error))
 
-@app.get("/health/ollama")
-async def ollama_health():
+@app.post("/ai/test")
+async def test_ai():
+    answer = await generate_response(
+        "Explica brevemente qué es Apache Tika."
+    )
 
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(f"{os.getenv('OLLAMA_URL')}/api/version")
-            response.raise_for_status()
+    return {
+        "model": CHAT_MODEL,
+        "response": answer
+    }
 
-            return {
-                "status": "connected",
-                "ollama_version": response.text
+
+@app.post("/ai/embedding/test")
+async def test_embedding():
+    vector = await generate_embedding(
+        "Apache Tika extrae información de documentos."
+    )
+
+    return {
+        "model": OLLAMA_EMBED_MODEL,
+        "dimensions": len(vector),
+        "embedding_preview": vector[:5]
+    }
+
+@app.post("/ai/chunk/test")
+async def test_chunking():
+    
+    sample_text = """
+    Apache Tika es una herramienta para detectar y extraer
+    metadatos y texto estructurado de diferentes documentos.
+
+    Permite trabajar con documentos PDF, Microsoft Word,
+    Excel y muchos otros formatos.
+
+    En nuestro proyecto utilizaremos Apache Tika para
+    extraer el contenido antes de almacenarlo en PostgreSQL.
+    """ * 30
+
+    chunks = split_text(sample_text)
+
+    return {
+        "total_characters": len(sample_text),
+        "total_chunks": len(chunks),
+        "chunks": [
+            {
+                "index": i,
+                "length": len(chunk),
+                "content": chunk
             }
-
-    except httpx.HTTPError as error:
-        raise HTTPException(status_code=503, detail=str(error))
+            for i, chunk in enumerate(chunks)
+        ]
+    }
 
 @app.post("/extract")
 async def extract_document(file: UploadFile = File(...)):
@@ -381,55 +423,4 @@ async def get_document(document_id: int):
     except psycopg.Error as error:
         raise HTTPException(status_code=500, detail=str(error))
 
-@app.post("/ai/test")
-async def test_ai():
-    answer = await generate_response(
-        "Explica brevemente qué es Apache Tika."
-    )
 
-    return {
-        "model": "qwen2.5:3b",
-        "response": answer
-    }
-
-
-@app.post("/ai/embedding/test")
-async def test_embedding():
-    vector = await generate_embedding(
-        "Apache Tika extrae información de documentos."
-    )
-
-    return {
-        "model": "nomic-embed-text",
-        "dimensions": len(vector),
-        "embedding_preview": vector[:5]
-    }
-
-
-@app.post("/ai/chunk/test")
-async def test_chunking():
-    sample_text = """
-    Apache Tika es una herramienta para detectar y extraer
-    metadatos y texto estructurado de diferentes documentos.
-
-    Permite trabajar con documentos PDF, Microsoft Word,
-    Excel y muchos otros formatos.
-
-    En nuestro proyecto utilizaremos Apache Tika para
-    extraer el contenido antes de almacenarlo en PostgreSQL.
-    """ * 30
-
-    chunks = split_text(sample_text)
-
-    return {
-        "total_characters": len(sample_text),
-        "total_chunks": len(chunks),
-        "chunks": [
-            {
-                "index": i,
-                "length": len(chunk),
-                "content": chunk
-            }
-            for i, chunk in enumerate(chunks)
-        ]
-    }
