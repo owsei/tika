@@ -93,7 +93,6 @@ async def ask_question(question: str, get_db_connection):
 
     No inventes información ni completes datos que no aparezcan
     en los documentos.
-
     CONTEXTO:
     {context}
 
@@ -105,8 +104,68 @@ async def ask_question(question: str, get_db_connection):
 
     # 6. Generar la respuesta mediante Qwen
     answer = await generate_response(prompt)
-
     return {
         "answer": answer,
         "sources": sources
     }
+
+
+def expand_context(get_db_connection, filtered_rows, window=1):
+    """
+    Recupera fragmentos vecinos de los fragmentos relevantes.
+    window=1:
+        Recupera 1 fragmento anterior y 1 posterior.
+    window=2:
+        Recupera 2 anteriores y 2 posteriores.
+    """
+    connection = get_db_connection()
+    try:
+        cursor = connection.cursor()
+        expanded_chunks = {}
+
+        for row in filtered_rows:
+            document_id = row[0]
+            filename = row[1]
+            chunk_index = row[2]
+
+            # Calcular los límites de búsqueda
+            start_index = max(0, chunk_index - window)
+            end_index = chunk_index + window
+
+            sql = """
+                SELECT
+                    dc.document_id,
+                    d.filename,
+                    dc.chunk_index,
+                    dc.content
+                FROM document_chunks dc
+                INNER JOIN documents d
+                    ON d.id = dc.document_id
+                WHERE dc.document_id = %s
+                  AND dc.chunk_index BETWEEN %s AND %s
+                ORDER BY dc.chunk_index ASC
+            """
+
+            cursor.execute(sql,(document_id, start_index, end_index))
+
+            neighbors = cursor.fetchall()
+
+            # Guardar los fragmentos evitando duplicados
+            for neighbor in neighbors:
+                key = (
+                    neighbor[0],
+                    neighbor[2]
+                )
+                expanded_chunks[key] = neighbor
+        cursor.close()
+
+        # Ordenar los fragmentos por documento y posición
+        expanded_rows = sorted(
+            expanded_chunks.values(),
+            key=lambda row: (row[0], row[2])
+        )
+
+        return expanded_rows
+
+    finally:
+        connection.close()

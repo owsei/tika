@@ -11,7 +11,6 @@ OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL")
 
 async def generate_response(prompt: str) -> str:
     """Genera una respuesta mediante el modelo Qwen."""
-
     print(f"Generating response for prompt: {prompt}")
     print(f"Using OLLAMA_URL: {OLLAMA_URL}")
     print(f"Using CHAT_MODEL: {CHAT_MODEL}")

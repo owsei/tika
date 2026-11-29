@@ -7,7 +7,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi import Query
 from ollama_service import (CHAT_MODEL,OLLAMA_EMBED_MODEL,generate_embedding,generate_response)
 from chunking import split_text
-from rag_service import ask_question
+from rag_service import ask_question, expand_context
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
@@ -146,6 +146,9 @@ async def database_health():
 
 @app.post("/ai/test")
 async def test_ai():
+    print(f"Ollama URL: {OLLAMA_URL}")
+    print(f"Testing AI with model: {CHAT_MODEL}")
+    
     answer = await generate_response(
         "Explica brevemente qué es Apache Tika."
     )
@@ -798,6 +801,12 @@ async def ask_documents(
             if is_relevant:
                 filtered_rows.append(row)
 
+        expanded_rows = expand_context(
+            get_db_connection,
+            filtered_rows,
+            window=1
+            )
+
         # 5. Construir el contexto para Qwen
         context_parts = []
 
@@ -807,17 +816,17 @@ async def ask_documents(
                 "answer": "No he encontrado información relevante para responder a esta pregunta.",
                 "sources": []
             }
-
-        for row in filtered_rows:
+        
+        context_parts = []
+        for row in expanded_rows:
             document_id = row[0]
             filename = row[1]
             chunk_index = row[2]
             content = row[3]
-
             context_parts.append(
                 f"""
                 Documento: {filename}
-                ID: {document_id}
+                Documento ID: {document_id}
                 Fragmento: {chunk_index}
 
                 Contenido:
@@ -826,7 +835,7 @@ async def ask_documents(
             )
 
         context = "\n\n".join(context_parts)
-
+        
         # 5. Construir el prompt
         prompt = f"""
         Eres un asistente especializado en responder preguntas
