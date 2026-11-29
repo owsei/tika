@@ -12,6 +12,9 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 
+
+# ZONA DE VARIABLES DE ENTORNO Y CONFIGURACION
+
 class AskRequest(BaseModel):
     question: str = Field(
         ...,
@@ -22,13 +25,22 @@ class AskRequest(BaseModel):
 # Configuracion
 TIKA_URL = os.getenv("TIKA_URL", "http://localhost:9998")
 
-
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql://tika_user:password@localhost:5432/tika_db"
 )
 
 MAX_FILE_SIZE = 25 * 1024 * 1024
+MIN_SIMILARITY = 0.50
+
+
+
+OLLAMA_URL = os.getenv("OLLAMA_URL")
+CHAT_MODEL = os.getenv("CHAT_MODEL")
+OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL")
+
+# FIN ZONA DE VARIABLES DE ENTORNO Y CONFIGURACION
+
 
 app = FastAPI(
     title="Document Processing API",
@@ -40,15 +52,58 @@ app = FastAPI(
 def get_db_connection():
     return psycopg.connect(DATABASE_URL)
 
+# FUNCIONES AUXILIARES
+async def evaluate_relevance(question: str, content: str) -> bool:
+    """
+    Evalúa si un fragmento documental contiene información
+    útil para responder a una pregunta.
+    """
+
+    prompt = f"""
+    Eres un evaluador de relevancia documental.
+
+    Tu tarea es determinar si el fragmento contiene información
+    útil para responder a la pregunta.
+
+    REGLAS:
+    - No respondas a la pregunta.
+    - No utilices conocimientos externos.
+    - Evalúa exclusivamente el contenido del fragmento.
+    - Si contiene información que ayuda a responder,
+      devuelve true.
+    - Si no contiene información útil, devuelve false.
+    - Devuelve exclusivamente true o false.
+
+    PREGUNTA:
+    {question}
+
+    FRAGMENTO:
+    {content}
+
+    RESULTADO:
+    """
+
+    response = await generate_response(prompt)
+
+    result = response.strip().lower()
+
+    return result == "true"
+
+
+
+# FIN FUNCIONES AUXILIARES
+
+
 @app.get("/")
 async def default():
     return {
         "message": "Welcome to the Document Processing API",
-        "ollama_url": os.getenv("OLLAMA_URL"),
-        "chat_model": os.getenv("OLLAMA_CHAT_MODEL"),
-        "embed_model": os.getenv("OLLAMA_EMBED_MODEL")
+        "ollama_url": OLLAMA_URL,
+        "chat_model": CHAT_MODEL,
+        "embed_model": OLLAMA_EMBED_MODEL
     }
 
+# FUNCIONES DE TESTEO Y SALUD DEL SERVICIO
 @app.get("/health")
 async def health():
     return {
@@ -100,7 +155,6 @@ async def test_ai():
         "response": answer
     }
 
-
 @app.post("/ai/embedding/test")
 async def test_embedding():
     vector = await generate_embedding(
@@ -141,6 +195,54 @@ async def test_chunking():
             for i, chunk in enumerate(chunks)
         ]
     }
+
+
+@app.get("/ai/relevance/test")
+async def test_relevance():
+
+    question = "¿Para qué sirve Apache Tika?"
+
+    relevant_content = """
+    Apache Tika es una herramienta que permite detectar y extraer
+    metadatos y texto de diferentes tipos de documentos,
+    como PDF, Word, Excel y otros formatos.
+    """
+
+    irrelevant_content = """
+    El Imperio azteca fue una civilización mesoamericana
+    cuya capital era Tenochtitlan.
+    """
+
+    # Evaluar el fragmento relevante
+    relevant_result = await evaluate_relevance(
+        question,
+        relevant_content
+    )
+
+    # Evaluar el fragmento irrelevante
+    irrelevant_result = await evaluate_relevance(
+        question,
+        irrelevant_content
+    )
+
+    return {
+        "question": question,
+        "tests": {
+            "relevant_fragment": {
+                "expected": True,
+                "result": relevant_result,
+                "correct": relevant_result is True
+            },
+            "irrelevant_fragment": {
+                "expected": False,
+                "result": irrelevant_result,
+                "correct": irrelevant_result is False
+            }
+        }
+    }
+
+# FIN FUNCIONES DE TESTEO Y SALUD DEL SERVICIO
+
 
 @app.post("/extract")
 async def extract_document(file: UploadFile = File(...)):
@@ -685,10 +787,28 @@ async def ask_documents(
                 "sources": []
             }
 
-        # 4. Construir el contexto para Qwen
+        # 4. Evaluar la relevancia de los fragmentos
+        filtered_rows = []
+        for row in rows:
+            content = row[3]
+            is_relevant = await evaluate_relevance(
+                q,
+                content
+            )
+            if is_relevant:
+                filtered_rows.append(row)
+
+        # 5. Construir el contexto para Qwen
         context_parts = []
 
-        for row in rows:
+        if not filtered_rows:
+            return {
+                "question": q,
+                "answer": "No he encontrado información relevante para responder a esta pregunta.",
+                "sources": []
+            }
+
+        for row in filtered_rows:
             document_id = row[0]
             filename = row[1]
             chunk_index = row[2]
@@ -747,7 +867,7 @@ async def ask_documents(
                     "chunk_index": row[2],
                     "similarity": float(row[4])
                 }
-                for row in rows
+                for row in filtered_rows
             ]
         }
 
@@ -762,7 +882,6 @@ async def ask_documents(
             status_code=500,
             detail=f"Error de PostgreSQL: {str(error)}"
         )
-
 
 @app.post("/ai/askRAG")
 async def ai_askRAG(request: AskRequest):
@@ -807,3 +926,4 @@ async def ai_askRAG(request: AskRequest):
             status_code=500,
             detail="Error procesando la pregunta"
         )
+

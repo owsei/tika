@@ -2,9 +2,12 @@ import os
 import httpx
 
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "qwen2.5-coder:7b")
-OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+OLLAMA_URL = os.getenv("OLLAMA_URL")
+CHAT_MODEL = os.getenv("CHAT_MODEL")
+OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL")
+
+
+
 
 async def generate_response(prompt: str) -> str:
     """Genera una respuesta mediante el modelo Qwen."""
