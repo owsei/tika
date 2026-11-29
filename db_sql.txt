@@ -117,3 +117,60 @@ ON document_chunks
 USING hnsw (embedding vector_cosine_ops);
 
 
+
+--- verificar que chunking va bien y tiene 768 dimensiones
+SELECT
+    document_id,
+    chunk_index,
+    LEFT(content, 100) AS content_preview,
+    vector_dims(embedding) AS dimensions,*
+FROM document_chunks
+where document_id =1
+ORDER BY document_id, chunk_index;
+
+select *
+from document_chunks
+where document_id =4
+
+SELECT
+    indexname,
+    indexdef
+FROM pg_indexes
+WHERE tablename = 'document_chunks';
+
+
+CREATE INDEX IF NOT EXISTS idx_chunks_content_fts
+ON document_chunks
+USING GIN (
+    to_tsvector('simple', content)
+);
+
+
+
+SELECT
+    document_id,
+    chunk_index,
+    ts_rank(
+        to_tsvector('simple', content),
+        plainto_tsquery('simple', 'Apache Tika')
+    ) AS text_rank,
+    content
+FROM document_chunks
+WHERE to_tsvector('simple', content)
+      @@ plainto_tsquery('simple', 'Apache Tika')
+ORDER BY text_rank DESC
+LIMIT 5;
+
+
+
+
+SELECT
+    plainto_tsquery('simple', '¿Qué es Apache Tika?')
+        AS consulta_simple,
+    plainto_tsquery('spanish', '¿Qué es Apache Tika?')
+        AS consulta_espanol;
+
+
+CREATE INDEX IF NOT EXISTS idx_chunks_content_fts_spanish
+ON public.document_chunks
+USING GIN (to_tsvector('spanish', content));

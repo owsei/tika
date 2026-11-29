@@ -49,9 +49,9 @@ services:
     environment:
       TIKA_URL: http://tika:9998
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_CHAT_MODEL: qwen2.5-coder:7b
-      OLLAMA_EMBED_MODEL: nomic-embed-text
+      OLLAMA_URL: ${OLLAMA_URL}
+      CHAT_MODEL: ${CHAT_MODEL}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL}
     volumes:
       - ./documents:/app/documents
     depends_on:
@@ -88,6 +88,15 @@ services:
       - OLLAMA_NUM_PARALLEL=2
       # Reduce el consumo de VRAM/RAM del contexto a la mitad sin perder casi calidad
       - OLLAMA_FLASH_ATTENTION=1
+      # Permite que el modelo qwen2.5-coder se cargue en VRAM y nomic-embed-text en RAM
+      # - OLLAMA_MODEL_MEMORY_CONFIG=qwen3.5:9b=vram,nomic-embed-text=ram
+      # URL DE OLLAMA Y MODELOS A UTILIZAR
+      - OLLAMA_URL=${OLLAMA_URL}
+      # MODELOS A UTILIZAR
+      - CHAT_MODEL=${CHAT_MODEL}
+      # MODELO DE EMBEDDING A UTILIZAR
+      - OLLAMA_EMBED_MODEL=${OLLAMA_EMBED_MODEL}
+
     deploy:
       resources:
         reservations:
