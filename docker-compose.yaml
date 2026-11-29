@@ -79,6 +79,22 @@ services:
     volumes:
       - ollama_data:/root/.ollama
     # gpus: all
+    environment:
+      # Mantiene los modelos cargados en memoria por 24 horas (evita tiempos de carga lentos entre peticiones)
+      - OLLAMA_KEEP_ALIVE=24h
+      # Permite cargar qwen2.5-coder y nomic-embed-text al mismo tiempo en memoria sin que uno expulse al otro
+      - OLLAMA_MAX_LOADED_MODELS=2
+      # Permite procesar varias peticiones en paralelo
+      - OLLAMA_NUM_PARALLEL=2
+      # Reduce el consumo de VRAM/RAM del contexto a la mitad sin perder casi calidad
+      - OLLAMA_FLASH_ATTENTION=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     healthcheck:
       test: ["CMD-SHELL", "ollama list | grep -q 'qwen2.5-coder:7b' && ollama list | grep -q 'nomic-embed-text'"]
       interval: 10s
