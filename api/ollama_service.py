@@ -4,7 +4,7 @@ import httpx
 
 OLLAMA_URL = os.getenv("OLLAMA_URL")
 CHAT_MODEL = os.getenv("CHAT_MODEL")
-OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL")
+EMBED_MODEL = os.getenv("EMBED_MODEL")
 
 
 
@@ -14,7 +14,7 @@ async def generate_response(prompt: str) -> str:
     print(f"Generating response for prompt: {prompt}")
     print(f"Using OLLAMA_URL: {OLLAMA_URL}")
     print(f"Using CHAT_MODEL: {CHAT_MODEL}")
-    print(f"Using OLLAMA_EMBED_MODEL: {OLLAMA_EMBED_MODEL}")
+    print(f"Using EMBED_MODEL: {EMBED_MODEL}")
     print(f"Prompt length: {len(prompt)}")
     print(f"Prompt preview: {prompt[:100]}")  # Muestra los primeros 100 caracteres del prompt
     async with httpx.AsyncClient(timeout=180) as client:
@@ -38,7 +38,7 @@ async def generate_embedding(text: str) -> list[float]:
         response = await client.post(
             f"{OLLAMA_URL}/api/embed",
             json={
-                "model": OLLAMA_EMBED_MODEL,
+                "model": EMBED_MODEL,
                 "input": text
             }
         )

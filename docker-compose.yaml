@@ -51,7 +51,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       OLLAMA_URL: ${OLLAMA_URL}
       CHAT_MODEL: ${CHAT_MODEL}
-      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL}
+      EMBED_MODEL: ${EMBED_MODEL}
     volumes:
       - ./documents:/app/documents
     depends_on:
@@ -78,7 +78,6 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
-    # gpus: all
     environment:
       # Mantiene los modelos cargados en memoria por 24 horas (evita tiempos de carga lentos entre peticiones)
       - OLLAMA_KEEP_ALIVE=24h
@@ -95,8 +94,10 @@ services:
       # MODELOS A UTILIZAR
       - CHAT_MODEL=${CHAT_MODEL}
       # MODELO DE EMBEDDING A UTILIZAR
-      - OLLAMA_EMBED_MODEL=${OLLAMA_EMBED_MODEL}
-
+      - EMBED_MODEL=${EMBED_MODEL}
+      - OLLAMA_DEBUG=1
+      - CUDA_ERROR_LEVEL=50
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
     deploy:
       resources:
         reservations:

@@ -8,6 +8,7 @@ Sensores instalados:
 - Calidad del aire
 - Temperatura
 - Humedad
+- Tráfico
 
 Base de datos: PostgreSQL
 

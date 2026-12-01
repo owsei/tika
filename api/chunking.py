@@ -1,9 +1,6 @@
 
-def split_text(
-    text: str,
-    chunk_size: int = 1500,
-    overlap: int = 200
-) -> list[str]:
+
+def split_text(text: str,chunk_size: int = 1500,overlap: int = 200) -> list[str]:
     """
     Divide un texto en fragmentos con solapamiento.
     Intenta respetar los límites de las palabras.

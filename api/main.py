@@ -5,7 +5,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi import Query
-from ollama_service import (CHAT_MODEL,OLLAMA_EMBED_MODEL,generate_embedding,generate_response)
+from ollama_service import (CHAT_MODEL,EMBED_MODEL,generate_embedding,generate_response)
 from chunking import split_text
 from rag_service import ask_question, expand_context
 from fastapi import HTTPException
@@ -37,7 +37,7 @@ MIN_SIMILARITY = 0.50
 
 OLLAMA_URL = os.getenv("OLLAMA_URL")
 CHAT_MODEL = os.getenv("CHAT_MODEL")
-OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL")
+EMBED_MODEL = os.getenv("EMBED_MODEL")
 
 # FIN ZONA DE VARIABLES DE ENTORNO Y CONFIGURACION
 
@@ -100,7 +100,7 @@ async def default():
         "message": "Welcome to the Document Processing API",
         "ollama_url": OLLAMA_URL,
         "chat_model": CHAT_MODEL,
-        "embed_model": OLLAMA_EMBED_MODEL
+        "embed_model": EMBED_MODEL
     }
 
 # FUNCIONES DE TESTEO Y SALUD DEL SERVICIO
@@ -165,7 +165,7 @@ async def test_embedding():
     )
 
     return {
-        "model": OLLAMA_EMBED_MODEL,
+        "model": EMBED_MODEL,
         "dimensions": len(vector),
         "embedding_preview": vector[:5]
     }
@@ -701,7 +701,7 @@ async def semantic_search(
         # 4. Construir la respuesta
         return {
             "query": q,
-            "model": OLLAMA_EMBED_MODEL,
+            "model": EMBED_MODEL,
             "total_results": len(rows),
             "results": [
                 {

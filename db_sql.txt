@@ -174,3 +174,6 @@ SELECT
 CREATE INDEX IF NOT EXISTS idx_chunks_content_fts_spanish
 ON public.document_chunks
 USING GIN (to_tsvector('spanish', content));
+
+
+

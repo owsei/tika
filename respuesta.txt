@@ -1,0 +1,19 @@
+Datos Comunes se presenta como una aplicación paraguas destinada a concentrar funcionalidades transversales utilizadas por diferentes aplicaciones del Servicio 
+Navarro de Empleo (SNE-NL).
+
+\n\n**Funcionalidades gestionadas por Datos Comunes incluyen:**\n\n
+*   **Gestión de Datos y Censos:**\n    
+*   Censo de localidades y gestión de las mismas (contrastadas con el GDP).\n    
+*   Mantenimiento de UTEs (Unión Temporal de Empresas) y sus miembros.\n    
+*   Mantenimiento de Personas (gestión de datos de personas, contrastados con los almacenados en el SISPE en Madrid, y posibilidad de actualizar datos forales o del SISPE).\n    
+*   Gestión de datos básicos de personas.\n*   **Gestión de Aplicaciones y Movimientos:**\n    
+*   Gestión de Incidencias de la App Móvil (consultar información y realizar acciones como resetear cuenta, activar o reenviar SMS para confirmación de registro).\n   
+*   Carga de ERTEs (gestionar los Ertes realizando el cambio “masivo” mediante la carga de un Excel).\n    
+*   Gestión de notificaciones push a la App Móvil.\n    *   Gestión de permisos de las aplicaciones del SNE-NL.\n    
+*   Gestión de usuarios y de calendario laboral del SNE-NL.
+
+\n\n**Acceso a Datos Comunes:**\n\n
+Para acceder a estas funcionalidades, es necesario cumplir dos requisitos:\n\n1.  
+**Ser usuario/a de empleo:** Estar asignado/a a una agencia/s o un centro/s.\n2.  
+**Tener asignado un perfil (De Datos Comunes).**\n\n
+Para acceder a dichas funcionalidades, se requiere tener el perfil de Administrador/a de las mismas."
