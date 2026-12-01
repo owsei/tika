@@ -1,27 +1,19 @@
 import os
 import httpx
 
-
-OLLAMA_URL = os.getenv("OLLAMA_URL")
-CHAT_MODEL = os.getenv("CHAT_MODEL")
-EMBED_MODEL = os.getenv("EMBED_MODEL")
-
-
-
-
 async def generate_response(prompt: str) -> str:
     """Genera una respuesta mediante el modelo Qwen."""
     print(f"Generating response for prompt: {prompt}")
-    print(f"Using OLLAMA_URL: {OLLAMA_URL}")
-    print(f"Using CHAT_MODEL: {CHAT_MODEL}")
-    print(f"Using EMBED_MODEL: {EMBED_MODEL}")
+    print(f"Using OLLAMA_URL: {os.getenv('OLLAMA_URL')}")
+    print(f"Using CHAT_MODEL: {os.getenv('CHAT_MODEL')}")
+    print(f"Using EMBED_MODEL: {os.getenv('EMBED_MODEL')}")
     print(f"Prompt length: {len(prompt)}")
     print(f"Prompt preview: {prompt[:100]}")  # Muestra los primeros 100 caracteres del prompt
     async with httpx.AsyncClient(timeout=180) as client:
         response = await client.post(
-            f"{OLLAMA_URL}/api/generate",
+            f"{os.getenv('OLLAMA_URL')}/api/generate",
             json={
-                "model": CHAT_MODEL,
+                "model": os.getenv("CHAT_MODEL"),
                 "prompt": prompt,
                 "stream": False
             }
@@ -36,9 +28,9 @@ async def generate_embedding(text: str) -> list[float]:
 
     async with httpx.AsyncClient(timeout=120) as client:
         response = await client.post(
-            f"{OLLAMA_URL}/api/embed",
+            f"{os.getenv('OLLAMA_URL')}/api/embed",
             json={
-                "model": EMBED_MODEL,
+                "model": os.getenv("EMBED_MODEL"),
                 "input": text
             }
         )

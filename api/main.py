@@ -246,7 +246,6 @@ async def test_relevance():
 
 # FIN FUNCIONES DE TESTEO Y SALUD DEL SERVICIO
 
-
 @app.post("/extract")
 async def extract_document(file: UploadFile = File(...)):
 
@@ -896,7 +895,7 @@ async def ask_documents(
 async def ai_askRAG(request: AskRequest):
     """
     Endpoint RAG.
-
+    
     Recibe una pregunta, busca información relevante
     en PostgreSQL y genera una respuesta con Qwen.
     """

@@ -101,7 +101,6 @@ async def ask_question(question: str, get_db_connection):
         "sources": sources
     }
 
-
 def expand_context(get_db_connection, filtered_rows, window=1):
     """
     Recupera fragmentos vecinos de los fragmentos relevantes.
