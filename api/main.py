@@ -5,7 +5,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi import Query
-from ollama_service import (CHAT_MODEL,EMBED_MODEL,generate_embedding,generate_response)
+from ollama_service import (generate_embedding,generate_response)
 from chunking import split_text
 from rag_service import ask_question, expand_context
 from fastapi import HTTPException
@@ -33,8 +33,6 @@ DATABASE_URL = os.getenv(
 MAX_FILE_SIZE = 25 * 1024 * 1024
 MIN_SIMILARITY = 0.50
 
-
-
 OLLAMA_URL = os.getenv("OLLAMA_URL")
 CHAT_MODEL = os.getenv("CHAT_MODEL")
 EMBED_MODEL = os.getenv("EMBED_MODEL")
@@ -55,6 +53,7 @@ def get_db_connection():
 # FUNCIONES AUXILIARES
 async def evaluate_relevance(question: str, content: str) -> bool:
     """
+    Usada solo en el endpoint /ai/ask para probar la relevancia de los fragmentos documentales.
     Evalúa si un fragmento documental contiene información
     útil para responder a una pregunta.
     """
@@ -921,7 +920,8 @@ async def ai_askRAG(request: AskRequest):
             "success": True,
             "question": question,
             "answer": result["answer"],
-            "sources": result["sources"]
+            "sources": result["sources"],
+            "evaluations": result.get("evaluations", [])
         }
 
     except HTTPException:
