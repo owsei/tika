@@ -80,7 +80,7 @@ services:
       - ollama_data:/root/.ollama
     environment:
       # Mantiene los modelos cargados en memoria por 24 horas (evita tiempos de carga lentos entre peticiones)
-      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_KEEP_ALIVE=30m
       # Permite cargar qwen2.5-coder y nomic-embed-text al mismo tiempo en memoria sin que uno expulse al otro
       - OLLAMA_MAX_LOADED_MODELS=2
       # Permite procesar varias peticiones en paralelo
@@ -89,6 +89,8 @@ services:
       - OLLAMA_FLASH_ATTENTION=1
       # Permite que el modelo qwen2.5-coder se cargue en VRAM y nomic-embed-text en RAM
       # - OLLAMA_MODEL_MEMORY_CONFIG=qwen3.5:9b=vram,nomic-embed-text=ram
+      # Comprimir la caché de claves/valores para reducir el uso de memoria
+      - OLLAMA_KV_CACHE_TYPE=q8_0
       # URL DE OLLAMA Y MODELOS A UTILIZAR
       - OLLAMA_URL=${OLLAMA_URL}
       # MODELOS A UTILIZAR

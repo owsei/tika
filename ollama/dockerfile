@@ -4,7 +4,7 @@ ENV OLLAMA_NUM_PARALLEL=2
 ENV OLLAMA_FLASH_ATTENTION=1
 ENV OLLAMA_MODEL_MEMORY_CONFIG=qwen2.5-coder:7b=vram,nomic-embed-text=ram
 ENV OLLAMA_URL=http://localhost:11434
-ENV CHAT_MODEL=qwen2.5-coder:7b
+ENV CHAT_MODEL=gemma4:e2b
 ENV EMBED_MODEL=nomic-embed-text
 
 

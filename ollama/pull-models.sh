@@ -14,7 +14,7 @@ ollama serve
 #     sleep 2
 # done
 
-ollama pull qwen2.5-coder:7b
-ollama pull nomic-embed-text
+# ollama pull qwen2.5-coder:7b
+# ollama pull nomic-embed-text
 
 # wait "$server_pid"
