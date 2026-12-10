@@ -22,7 +22,7 @@ RUN mkdir -p /app/documents
 
 # Usuario sin privilegios
 RUN useradd --create-home appuser \
-    && chown -R appuser:appuser /app
+    && chown -R appuser:appuser /app 
 
 USER appuser
 

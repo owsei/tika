@@ -1,0 +1,23 @@
+
+### Pregunta al endpoint RAG con token
+curl -X POST http://localhost:8000/ai/askRAG \ 
+    -H "Content-Type: application/json" \ 
+    -H "Authorization: Bearer 5dFJdjg8BtO3UvoVBGtyKo4kCj6uSTWfkDWPYFZrIroXdIMaFXbVI1ThhydmAT1Z" \ 
+    -d '{
+        "question": "¿que son datos comunes?"
+    }'
+
+
+### MCP
+
+curl -X POST http://localhost:9001/mcp \ 
+    -H "Content-Type: application/json" \ 
+    -H "Accept: application/json, text/event-stream" \ 
+    -H "Procedencia: TEST_Http" \ 
+    -H "MCP-Protocol-Version: 2025-03-26" \ 
+    -d '{
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {}
+    }'

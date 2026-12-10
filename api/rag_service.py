@@ -437,7 +437,7 @@ async def ask_question(question: str, get_db_connection):
     # ============================================================
     # 2. EJECUTAR BÚSQUEDA HÍBRIDA
     # ============================================================
-
+    print(f"Ejecutando búsqueda híbrida para la pregunta")
     results = hybrid_search(
         get_db_connection=get_db_connection,
         question_embedding=question_embedding,
@@ -459,6 +459,7 @@ async def ask_question(question: str, get_db_connection):
     # 3. EVALUAR LA RELEVANCIA
     # ============================================================
 
+    print(f"Evaluando relevancia de los resultados")
     filtered_rows, evaluations = evaluate_relevance(results)
 
     if not filtered_rows:

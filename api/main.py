@@ -8,7 +8,7 @@ from fastapi import Query
 from ollama_service import (generate_embedding,generate_response)
 from chunking import split_text
 from rag_service import ask_question, expand_context
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
 
 
@@ -891,7 +891,8 @@ async def ask_documents(
         )
 
 @app.post("/ai/askRAG")
-async def ai_askRAG(request: AskRequest):
+# async def ai_askRAG(request: AskRequest,Request: Request):
+async def ai_askRAG(question: str,Request: Request):
     """
     Endpoint RAG.
     
@@ -900,8 +901,18 @@ async def ai_askRAG(request: AskRequest):
     """
 
     try:
+        # 0. Obtener el token de la cabecera Authorization
+        print(Request.headers)
+        # token = Request.headers.get("Authorization", "").replace("Bearer ", "")
+        # if token != "5dFJdjg8BtO3UvoVBGtyKo4kCj6uSTWfkDWPYFZrIroXdIMaFXbVI1ThhydmAT1Z":
+        #     raise HTTPException(
+        #         status_code=401,
+        #         detail="Token inválido"
+        #     )
+
         # 1. Validar la pregunta
-        question = request.question.strip()
+        print(f"¡¡¡¡¡¡AI RAG Pregunta recibida: {question}!!!!!")
+        question = question.strip()
 
         if not question:
             raise HTTPException(
@@ -909,7 +920,9 @@ async def ai_askRAG(request: AskRequest):
                 detail="La pregunta no puede estar vacía"
             )
 
+
         # 2. Ejecutar el motor RAG
+        print(f"Pregunta recibida: {question}")
         result = await ask_question(
             question,
             get_db_connection
@@ -928,7 +941,7 @@ async def ai_askRAG(request: AskRequest):
         raise
 
     except Exception as e:
-        print(f"Error en /ai/ask: {str(e)}")
+        print(f"Error en /ai/askRAG: {str(e)}")
 
         raise HTTPException(
             status_code=500,
