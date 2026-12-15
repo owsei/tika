@@ -1,0 +1,19 @@
+FROM debian:stable-slim
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    net-tools \
+    curl 
+
+WORKDIR /app
+
+RUN echo "Working directory is /app"
+RUN curl -LsSf https://llama.app/install.sh | sh
+RUN echo "Llama installation completed"
+# RUN echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+# RUN source ~/.bashrc
+RUN echo "Llama setup completed successfully"
+# RUN llama version
+# RUN llama serve -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL
+
+CMD ["sleep", "infinity"]

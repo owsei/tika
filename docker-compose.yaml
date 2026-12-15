@@ -12,6 +12,21 @@ services:
     networks:
       - tika-net
 
+  # Motor de extracción documental con Docling
+  docling:
+    build:
+      context: ./docling
+      dockerfile: dockerfile
+    container_name: docling
+    hostname: docling
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      DOCLING_SERVE_ENABLE_UI: "1"
+    networks:
+      - tika-net
+
   # Base de datos documental
   postgres:
     image: pgvector/pgvector:pg17
@@ -48,8 +63,9 @@ services:
       - "8000:8000"
     environment:
       TIKA_URL: http://tika:9998
+      DOCLING_URL: http://docling:5001
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      OLLAMA_URL: ${OLLAMA_URL}
+      LLM_URL: ${LLM_URL}
       CHAT_MODEL: ${CHAT_MODEL}
       EMBED_MODEL: ${EMBED_MODEL}
     volumes:
@@ -59,8 +75,8 @@ services:
         condition: service_started
       postgres:
         condition: service_started
-      ollama:
-        condition: service_healthy
+      # ollama:
+      #   condition: service_healthy
     networks:
       - tika-net
 
@@ -92,7 +108,7 @@ services:
       # Comprimir la caché de claves/valores para reducir el uso de memoria
       - OLLAMA_KV_CACHE_TYPE=q8_0
       # URL DE OLLAMA Y MODELOS A UTILIZAR
-      - OLLAMA_URL=${OLLAMA_URL}
+      - LLM_URL=${LLM_URL}
       # MODELOS A UTILIZAR
       - CHAT_MODEL=${CHAT_MODEL}
       # MODELO DE EMBEDDING A UTILIZAR
@@ -100,6 +116,8 @@ services:
       - OLLAMA_DEBUG=1
       - CUDA_ERROR_LEVEL=50
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - OLLAMA_MODEL=gemma4:e4b
+      - OLLAMA_CONTEXT_LENGTH=32768
     deploy:
       resources:
         reservations:
@@ -108,7 +126,7 @@ services:
               count: all
               capabilities: [gpu]
     healthcheck:
-      test: ["CMD-SHELL", "ollama list | grep -q 'qwen2.5-coder:7b' && ollama list | grep -q 'nomic-embed-text'"]
+      test: ["CMD-SHELL", "ollama list | grep -q 'gemma4:e4b' && ollama list | grep -q 'nomic-embed-text'"]
       interval: 10s
       timeout: 5s
       retries: 60

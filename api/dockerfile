@@ -3,19 +3,13 @@ FROM python:3.12-slim
 # Directorio de trabajo
 WORKDIR /app
 
-# Evitar archivos .pyc
-ENV PYTHONDONTWRITEBYTECODE=1
-
-# Mostrar logs inmediatamente
-ENV PYTHONUNBUFFERED=1
-
 # Instalar dependencias
 COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar código
-COPY . .
+COPY ./app .
 
 # Crear directorio de documentos
 RUN mkdir -p /app/documents
