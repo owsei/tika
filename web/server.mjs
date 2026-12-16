@@ -8,7 +8,7 @@ const directory = dirname(fileURLToPath(import.meta.url));
 const assets = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
-  ["/app.mjs", ["app.mjs", "text/javascript; charset=utf-8"]],
+  ["/app.mjs", ["dist/app.mjs", "text/javascript; charset=utf-8"]],
   ["/api.mjs", ["api.mjs", "text/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
 ]);
@@ -71,6 +71,30 @@ export function createWebServer(upstream = "http://127.0.0.1:8000") {
     if (!["GET", "HEAD"].includes(request.method)) {
       response.setHeader("Allow", "GET, HEAD");
       jsonError(response, 405, "Método no permitido para archivos estáticos.");
+      return;
+    }
+    if (url.pathname === "/app-config") {
+      try {
+        const apiResponse = await fetch(target, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10_000), redirect: "error" });
+        if (!apiResponse.ok) {
+          console.error(`No se pudieron consultar los modelos: HTTP ${apiResponse.status}`);
+          jsonError(response, 502, "No se pudo consultar la configuración de los modelos en la API.");
+          return;
+        }
+        const config = await apiResponse.json();
+        if (!config || ["chat_model", "embed_model"].some((key) => config[key] !== null && typeof config[key] !== "string")) {
+          console.error("La API devolvió una configuración de modelos con formato incorrecto.");
+          jsonError(response, 502, "La API no devolvió una configuración de modelos válida.");
+          return;
+        }
+        // The API root also contains connection details; expose only model names.
+        const content = JSON.stringify({ chat_model: config.chat_model, embed_model: config.embed_model });
+        response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        response.end(request.method === "HEAD" ? undefined : content);
+      } catch (error) {
+        console.error(`Error al consultar la configuración de modelos: ${error.name}`);
+        jsonError(response, error.name === "TimeoutError" ? 504 : 502, "No se pudo cargar la configuración de los modelos desde la API.");
+      }
       return;
     }
     const asset = assets.get(url.pathname);

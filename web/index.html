@@ -26,7 +26,15 @@
           <button type="button" class="btn menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
           <span class="breadcrumb-label">Espacio de trabajo <span aria-hidden="true">/</span> <strong id="breadcrumb">Chat RAG</strong></span>
         </div>
-        <span class="environment-badge"><span class="status-dot"></span> API · proxy local</span>
+        <div class="header-details">
+          <div class="model-info" id="model-info" aria-label="Modelos de la aplicación" aria-busy="true">
+            <span class="model-badge">Chat: <strong id="chat-model">Cargando…</strong></span>
+            <span class="model-badge">Embeddings: <strong id="embed-model">Cargando…</strong></span>
+          </div>
+          <span class="environment-badge"><span class="status-dot"></span> API · proxy local</span>
+          <span class="model-error" id="models-error" role="status" hidden></span>
+          <button type="button" class="btn btn-sm copy-button" id="retry-models" hidden>Reintentar modelos</button>
+        </div>
       </header>
       <main id="main" tabindex="-1">
         <div class="page-heading">

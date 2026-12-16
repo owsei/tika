@@ -1,4 +1,5 @@
 import { endpoints, routeFor, buildRequest, readResponse, errorDetail, validateChatResponse } from "./api.mjs";
+import { renderMarkdown } from "./markdown.mjs";
 
 const $ = (id) => document.getElementById(id);
 let current;
@@ -11,6 +12,34 @@ function element(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+async function loadModels() {
+  $("model-info").setAttribute("aria-busy", "true");
+  $("retry-models").hidden = true;
+  $("models-error").hidden = true;
+  $("chat-model").textContent = "Cargando…";
+  $("embed-model").textContent = "Cargando…";
+  try {
+    const response = await fetch("/app-config", { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12_000) });
+    const result = await readResponse(response);
+    if (!result.ok) throw new Error(`No se pudieron consultar los modelos (HTTP ${result.status}).`);
+    const data = result.data;
+    if (!data || ["chat_model", "embed_model"].some((key) => data[key] !== null && typeof data[key] !== "string")) {
+      throw new Error("La información de los modelos tiene un formato incorrecto.");
+    }
+    $("chat-model").textContent = data.chat_model?.trim() || "No configurado";
+    $("embed-model").textContent = data.embed_model?.trim() || "No configurado";
+  } catch (error) {
+    console.error("Error al consultar los modelos:", error);
+    $("chat-model").textContent = "No disponible";
+    $("embed-model").textContent = "No disponible";
+    $("models-error").textContent = "No se pudo cargar la información de los modelos.";
+    $("models-error").hidden = false;
+    $("retry-models").hidden = false;
+  } finally {
+    $("model-info").setAttribute("aria-busy", "false");
+  }
 }
 
 function setMenu(open) {
@@ -250,7 +279,14 @@ function renderMessage(message) {
   article.append(element("div", "avatar", message.role === "user" ? "TÚ" : "SN"));
   const card = element("div", "message-card");
   card.append(element("div", "message-label", message.role === "user" ? "TÚ" : message.pending ? "SNE-NL · CONSULTANDO DOCUMENTOS" : message.error ? "SNE-NL · NO SE COMPLETÓ LA CONSULTA" : "SNE-NL · RESPUESTA DOCUMENTAL"));
-  card.append(element("div", "message-text", message.text));
+  const content = element("div", "message-text");
+  if (message.role === "assistant" && message.data && !message.error && !message.pending) {
+    content.classList.add("markdown-body");
+    content.append(renderMarkdown(message.text, window));
+  } else {
+    content.textContent = message.text;
+  }
+  card.append(content);
   if (message.data) {
     const sources = element("details", "source-list");
     sources.append(element("summary", "", message.data.sources.length === 1 ? "1 fuente documental" : `${message.data.sources.length} fuentes documentales`));
@@ -381,4 +417,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 window.addEventListener("hashchange", renderPage);
+$("retry-models").addEventListener("click", loadModels);
 renderPage();
+loadModels();

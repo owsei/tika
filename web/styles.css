@@ -46,7 +46,12 @@ a { color: inherit; }
 .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; }
 .sidebar-footer small { display: block; font-size: 10px; margin-top: 7px; color: #ffffff; }
 .main-shell { margin-left: 290px; min-width: 0; width: calc(100% - 290px); display: flex; flex-direction: column; }
-.topbar { height: 73px; flex-shrink: 0; padding: 0 42px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar { min-height: 73px; flex-shrink: 0; padding: 14px 42px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.header-details { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 100%; }
+.model-info { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+.model-badge { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 10px; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+.model-badge strong { color: var(--brand-red); font-weight: 600; }
+.model-error { color: var(--brand-red); font-size: 10px; }
 .breadcrumb-label { color: var(--muted); font-size: 12px; }
 .breadcrumb-label > span { padding: 0 12px; opacity: .5; }
 .breadcrumb-label strong { color: var(--ink); font-weight: 500; }
@@ -109,6 +114,29 @@ h2 { font-size: 18px; font-weight: 550; margin: 0 0 22px; letter-spacing: -.3px;
 .user .message-card { background: var(--brand-tint); border-color: #f2cccc; border-radius: 15px 3px 15px 15px; }
 .message-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: var(--brand-red); margin-bottom: 7px; }
 .message-text { font-size: 13px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.markdown-body { white-space: normal; }
+.markdown-body > :last-child { margin-bottom: 0; }
+.markdown-body :is(h1, h2, h3, h4, h5, h6) { font-family: inherit; font-weight: 650; letter-spacing: normal; line-height: 1.4; margin: 20px 0 10px; }
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body h1 { font-size: 23px; }
+.markdown-body h2 { font-size: 20px; }
+.markdown-body h3 { font-size: 17px; }
+.markdown-body :is(h4, h5, h6) { font-size: 14px; }
+.markdown-body :is(p, ul, ol, blockquote, pre, table) { margin-bottom: 14px; }
+.markdown-body :is(ul, ol) { padding-left: 24px; }
+.markdown-body li + li { margin-top: 4px; }
+.markdown-body li > p { margin-bottom: 6px; }
+.markdown-body a { color: var(--brand-red); text-decoration: underline; }
+.markdown-body a:hover { color: var(--brand-red-dark); }
+.markdown-body blockquote { border-left: 3px solid var(--brand-red); padding: 5px 15px; color: var(--muted); background: #fafafa; }
+.markdown-body blockquote > :last-child { margin-bottom: 0; }
+.markdown-body code { color: var(--brand-red-dark); background: #f5f5f5; border-radius: 4px; padding: 2px 5px; font-size: .9em; }
+.markdown-body pre { padding: 15px; background: #f5f5f5; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; white-space: pre; }
+.markdown-body pre code { color: var(--ink); background: transparent; padding: 0; }
+.markdown-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 12px; }
+.markdown-body :is(th, td) { border: 1px solid var(--line); padding: 8px 12px; }
+.markdown-body th { background: var(--brand-tint); font-weight: 650; }
+.markdown-body hr { border: 0; border-top: 1px solid var(--line); opacity: 1; margin: 18px 0; }
 .message.error .message-card { border-color: var(--brand-red); background: var(--brand-tint); }
 .source-list { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 .source-list summary, .raw-response summary { font-size: 11px; color: var(--brand-red); cursor: pointer; }
@@ -138,7 +166,8 @@ h2 { font-size: 18px; font-weight: 550; margin: 0 0 22px; letter-spacing: -.3px;
   .sidebar-overlay:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 9; background: #00000080; border: 0; }
   .main-shell { margin: 0; width: 100%; }
   .menu-toggle { display: block; padding: 3px 5px; font-size: 20px; color: var(--brand-red); }
-  .topbar { height: 62px; padding: 0 16px; }
+  .topbar { min-height: 62px; padding: 12px 16px; }
+  .header-details { width: 100%; justify-content: flex-start; }
   .breadcrumb-label { font-size: 10px; }
   .breadcrumb-label > span { padding: 0 5px; }
   .environment-badge { font-size: 8px; padding: 5px 8px; }

@@ -111,6 +111,37 @@ test("servidor sirve solo assets públicos y proxy conserva método, query y mul
   assert.equal(deleted.url, "/documents/42");
 });
 
+test("cabecera obtiene solo los modelos sin exponer otros datos de configuración", async (t) => {
+  let config = {
+    chat_model: "modelo-chat:9b",
+    embed_model: "modelo-embedding:latest",
+    database_url: "must-not-reach-browser",
+    LLM_URL: "private-upstream",
+  };
+  let status = 200;
+  const mock = http.createServer((request, response) => {
+    assert.equal(request.url, "/");
+    response.writeHead(status, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(config));
+  });
+  const upstream = await listen(mock);
+  const server = createWebServer(upstream);
+  const origin = await listen(server);
+  t.after(async () => { await close(server); await close(mock); });
+  const response = await fetch(`${origin}/app-config`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { chat_model: "modelo-chat:9b", embed_model: "modelo-embedding:latest" });
+  config = { chat_model: null, embed_model: "" };
+  assert.deepEqual(await (await fetch(`${origin}/app-config`)).json(), config);
+  config = { database_url: "must-not-reach-browser" };
+  const invalid = await fetch(`${origin}/app-config`);
+  assert.equal(invalid.status, 502);
+  assert.doesNotMatch(await invalid.text(), /must-not-reach-browser/);
+  status = 500;
+  assert.equal((await fetch(`${origin}/app-config`)).status, 502);
+});
+
 test("proxy devuelve un error explícito si la API no está disponible", async (t) => {
   const unavailable = http.createServer();
   const upstream = await listen(unavailable);
@@ -121,4 +152,7 @@ test("proxy devuelve un error explícito si la API no está disponible", async (
   const response = await fetch(`${origin}/api/health`);
   assert.equal(response.status, 502);
   assert.match((await response.json()).detail, /No se pudo conectar/);
+  const models = await fetch(`${origin}/app-config`);
+  assert.equal(models.status, 502);
+  assert.match((await models.json()).detail, /No se pudo cargar/);
 });

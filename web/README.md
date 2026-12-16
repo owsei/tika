@@ -22,10 +22,13 @@ docker compose up -d --build --no-deps web
 
 ## Sin Docker
 
-Requiere Node.js 24 LTS. No hay paquetes npm que instalar ni proceso de build.
+Requiere Node.js 24 LTS. Instalar las dependencias y compilar el JavaScript
+una vez (y repetir la compilacion si cambia el codigo del cliente).
 Con la API escuchando en el puerto 8000, desde la raiz del proyecto:
 
 ```powershell
+npm.cmd --prefix .\web ci
+npm.cmd --prefix .\web run build
 node .\web\server.mjs
 ```
 
@@ -44,6 +47,11 @@ devolver configuracion sensible.
 
 ## Funcionamiento
 
+- La cabecera muestra los valores reales de `chat_model` y `embed_model` de la
+  API, consultados al cargar la web. El endpoint local `/app-config` filtra la
+  respuesta de la raiz de la API y devuelve unicamente esos dos campos, sin
+  reenviar URLs de conexion ni credenciales. Si falla la consulta, se muestra
+  un aviso y un boton para reintentar; un modelo vacio figura como no configurado.
 - La web llama a `/api/...` en su propio origen. El servidor elimina `/api`
   y reenvia la peticion al origen fijo `API_UPSTREAM`: no requiere cambiar CORS
   ni los endpoints existentes.
@@ -54,6 +62,13 @@ devolver configuracion sensible.
   `false`. Las eliminaciones requieren confirmacion.
 - El chat envia `POST /ai/askRAG?question=...`, sin cuerpo JSON, conforme a la
   firma actual de FastAPI. Muestra mensajes, fuentes desplegables y JSON completo.
+- Las respuestas del asistente se convierten de Markdown a HTML con Marked
+  y se sanean con DOMPurify antes de mostrarse. Se admiten titulos, listas,
+  enlaces, citas, tablas y bloques de codigo. No se cargan imagenes ni se
+  permiten scripts, formularios o atributos de eventos del contenido generado.
+  Los mensajes del usuario, errores, fuentes y JSON se mantienen como texto.
+  Estas librerias se incluyen en el JavaScript local, sin enviar la respuesta
+  a servicios externos.
 - El boton de enviar muestra un spinner y "Esperando..." durante la consulta;
   recupera su estado al recibir la respuesta, cancelar o producirse un error.
 - Todos los botones de ejecucion de endpoints muestran tambien un spinner junto
@@ -72,9 +87,9 @@ devolver configuracion sensible.
 Desde la raiz del proyecto:
 
 ```powershell
-node --test .\web\tests\web.test.mjs
+npm.cmd --prefix .\web test
 ```
 
 Las pruebas contrastan las 18 operaciones con las rutas del backend y verifican
-parametros, archivos, errores y proxy HTTP con una API simulada local. No llaman a
-Ollama ni modifican documentos reales.
+parametros, archivos, errores, proxy HTTP con una API simulada local y conversion
+segura de Markdown. No llaman a Ollama ni modifican documentos reales.
