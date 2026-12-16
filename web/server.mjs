@@ -75,20 +75,23 @@ export function createWebServer(upstream = "http://127.0.0.1:8000") {
     }
     if (url.pathname === "/app-config") {
       try {
-        const apiResponse = await fetch(target, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10_000), redirect: "error" });
+        const apiResponse = await fetch(new URL("/ai/models", target), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10_000), redirect: "error" });
         if (!apiResponse.ok) {
           console.error(`No se pudieron consultar los modelos: HTTP ${apiResponse.status}`);
           jsonError(response, 502, "No se pudo consultar la configuración de los modelos en la API.");
           return;
         }
         const config = await apiResponse.json();
-        if (!config || ["chat_model", "embed_model"].some((key) => config[key] !== null && typeof config[key] !== "string")) {
+        if (!config || ["chat_model", "embed_model"].some((key) => config[key] !== null && typeof config[key] !== "string") || !Array.isArray(config.modelos) || config.modelos.some((model) => !model || !Number.isSafeInteger(model.id) || typeof model.nombre !== "string" || typeof model.modelo !== "string")) {
           console.error("La API devolvió una configuración de modelos con formato incorrecto.");
           jsonError(response, 502, "La API no devolvió una configuración de modelos válida.");
           return;
         }
-        // The API root also contains connection details; expose only model names.
-        const content = JSON.stringify({ chat_model: config.chat_model, embed_model: config.embed_model });
+        const content = JSON.stringify({
+          chat_model: config.chat_model,
+          embed_model: config.embed_model,
+          modelos: config.modelos.map(({ id, nombre, modelo }) => ({ id, nombre, modelo })),
+        });
         response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
         response.end(request.method === "HEAD" ? undefined : content);
       } catch (error) {

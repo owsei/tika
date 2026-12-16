@@ -2,7 +2,7 @@
 
 Interfaz en espanol con Bootstrap 5.3.3, colores blanco y rojo, menu lateral
 rojo `#b52828` con textos blancos,
-menu lateral y 18 paginas enlazables (rutas hash), una por operacion de la API.
+menu lateral y 19 paginas enlazables (rutas hash), una por operacion de la API.
 GET y DELETE de un documento tienen paginas independientes.
 
 ## Con Docker Compose
@@ -47,11 +47,17 @@ devolver configuracion sensible.
 
 ## Funcionamiento
 
-- La cabecera muestra los valores reales de `chat_model` y `embed_model` de la
-  API, consultados al cargar la web. El endpoint local `/app-config` filtra la
-  respuesta de la raiz de la API y devuelve unicamente esos dos campos, sin
-  reenviar URLs de conexion ni credenciales. Si falla la consulta, se muestra
-  un aviso y un boton para reintentar; un modelo vacio figura como no configurado.
+- La cabecera muestra un selector de modelos de chat RAG y el modelo fijo de
+  embeddings. El endpoint local `/app-config` consulta `/ai/models` y devuelve
+  unicamente los nombres y el catalogo publico de `modelos_rag`, sin URLs de
+  conexion ni credenciales. "Actualizar modelos" vuelve a consultar la tabla.
+- La seleccion se guarda en `localStorage` de este navegador y se envia como
+  `chat_model` en cada pregunta RAG. No modifica `CHAT_MODEL` ni afecta a otros
+  navegadores, a los endpoints de prueba ni a los embeddings. La opcion "Por
+  defecto" omite ese parametro y sigue utilizando `CHAT_MODEL`.
+- Solo se admiten modelos activos de la tabla. Un modelo retirado de la tabla
+  se rechaza al consultar; al actualizar el catalogo se restablece el
+  predeterminado con un aviso. Si la consulta falla, se puede reintentar.
 - La web llama a `/api/...` en su propio origen. El servidor elimina `/api`
   y reenvia la peticion al origen fijo `API_UPSTREAM`: no requiere cambiar CORS
   ni los endpoints existentes.
@@ -90,6 +96,57 @@ Desde la raiz del proyecto:
 npm.cmd --prefix .\web test
 ```
 
-Las pruebas contrastan las 18 operaciones con las rutas del backend y verifican
+Las pruebas contrastan las 19 operaciones con las rutas del backend y verifican
 parametros, archivos, errores, proxy HTTP con una API simulada local y conversion
 segura de Markdown. No llaman a Ollama ni modifican documentos reales.
+
+## Catalogo de modelos RAG en PostgreSQL
+
+Aplicar una vez la migracion aditiva desde la raiz del proyecto. Usa la base
+configurada en el contenedor PostgreSQL, que debe coincidir con `DATABASE_URL`:
+
+```powershell
+Get-Content -Raw .\api\migrations\001_modelos_rag.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Despues, registrar el modelo inicial con
+[`002_cargar_modelos_rag.sql`](../api/migrations/002_cargar_modelos_rag.sql):
+
+```powershell
+Get-Content -Raw .\api\migrations\002_cargar_modelos_rag.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Ambos scripts se pueden repetir. El segundo registra `gemma4:12b` si no existe,
+sin sobrescribir los nombres, el orden ni el estado de registros existentes.
+Para cargar otros modelos, anadir filas al `VALUES` con sus tags de Ollama.
+Tras ejecutar el script, pulsar "Actualizar modelos" en la web.
+
+Dar de alta modelos de **chat** mediante SQL, por ejemplo desde pgAdmin:
+
+```sql
+INSERT INTO modelos_rag (nombre, modelo, orden)
+VALUES ('Gemma 4 12B', 'gemma4:12b', 10)
+ON CONFLICT (modelo) DO UPDATE
+SET nombre = EXCLUDED.nombre, activo = true, orden = EXCLUDED.orden;
+
+SELECT id, nombre, modelo, activo, orden FROM modelos_rag ORDER BY orden, nombre;
+
+-- Retirar una opcion sin borrar su registro:
+UPDATE modelos_rag SET activo = false WHERE modelo = 'gemma4:12b';
+```
+
+`nombre` es la etiqueta visible; `modelo` es el nombre exacto de Ollama, incluido
+su tag. `activo` permite ocultar una opcion y `orden` determina su posicion.
+No se descargan modelos automaticamente: deben estar instalados en el servidor
+Ollama configurado por `LLM_URL`. No registrar aqui modelos de embeddings.
+La opcion predeterminada de entorno sigue disponible aunque la tabla este vacia.
+
+El modelo seleccionado se utiliza para la respuesta y para el reranking RAG
+cuando este esta habilitado. Cada respuesta incluye `chat_model` y la web
+conserva esa informacion en su mensaje, aunque luego cambies de modelo.
+
+Pruebas de API, sin llamadas a modelos reales:
+
+```powershell
+python -m unittest discover -s .\api\tests -v
+```

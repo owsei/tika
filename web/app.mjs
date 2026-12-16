@@ -6,6 +6,9 @@ let current;
 let activeRequest;
 let messages = [];
 const formValues = new Map();
+const modelStorageKey = "sne-nl.chat-model";
+let selectedChatModel = "";
+let modelsLoaded = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -16,31 +19,78 @@ function element(tag, className, text) {
 
 async function loadModels() {
   $("model-info").setAttribute("aria-busy", "true");
-  $("retry-models").hidden = true;
+  $("retry-models").disabled = true;
   $("models-error").hidden = true;
-  $("chat-model").textContent = "Cargando…";
+  $("chat-model").disabled = true;
   $("embed-model").textContent = "Cargando…";
   try {
     const response = await fetch("/app-config", { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12_000) });
     const result = await readResponse(response);
     if (!result.ok) throw new Error(`No se pudieron consultar los modelos (HTTP ${result.status}).`);
     const data = result.data;
-    if (!data || ["chat_model", "embed_model"].some((key) => data[key] !== null && typeof data[key] !== "string")) {
+    if (!data || ["chat_model", "embed_model"].some((key) => data[key] !== null && typeof data[key] !== "string") || !Array.isArray(data.modelos)) {
       throw new Error("La información de los modelos tiene un formato incorrecto.");
     }
-    $("chat-model").textContent = data.chat_model?.trim() || "No configurado";
+    const select = $("chat-model");
+    select.replaceChildren(new Option(`Por defecto · ${data.chat_model?.trim() || "No configurado"}`, ""));
+    for (const model of data.modelos) {
+      select.add(new Option(model.nombre === model.modelo ? model.modelo : `${model.nombre} · ${model.modelo}`, model.modelo));
+    }
+    let saved = selectedChatModel;
+    try {
+      saved = localStorage.getItem(modelStorageKey) ?? saved;
+    } catch (error) {
+      console.error("No se pudo leer el modelo guardado:", error);
+      showModelNotice("No se pudo leer la selección guardada en este navegador.");
+    }
+    if (saved && !data.modelos.some((model) => model.modelo === saved)) {
+      saved = "";
+      saveChatModel(saved);
+      showModelNotice("El modelo guardado ya no está activo. Se ha seleccionado el predeterminado.");
+    }
+    selectedChatModel = saved;
+    select.value = saved;
+    modelsLoaded = true;
+    select.disabled = Boolean(activeRequest && current?.id === "rag");
     $("embed-model").textContent = data.embed_model?.trim() || "No configurado";
+    $("retry-models").textContent = "Actualizar modelos";
+    if (current?.id === "rag") updatePreview();
   } catch (error) {
     console.error("Error al consultar los modelos:", error);
-    $("chat-model").textContent = "No disponible";
+    modelsLoaded = false;
+    selectedChatModel = "";
+    $("chat-model").replaceChildren(new Option("No disponible", ""));
     $("embed-model").textContent = "No disponible";
-    $("models-error").textContent = "No se pudo cargar la información de los modelos.";
-    $("models-error").hidden = false;
-    $("retry-models").hidden = false;
+    showModelNotice("No se pudo cargar la información de los modelos.");
+    $("retry-models").textContent = "Reintentar modelos";
+    if (current?.id === "rag") updatePreview();
   } finally {
     $("model-info").setAttribute("aria-busy", "false");
+    $("retry-models").hidden = false;
+    $("retry-models").disabled = Boolean(activeRequest && current?.id === "rag");
   }
 }
+
+function showModelNotice(text) {
+  $("models-error").textContent = text;
+  $("models-error").hidden = false;
+}
+
+function saveChatModel(model) {
+  try {
+    localStorage.setItem(modelStorageKey, model);
+  } catch (error) {
+    console.error("No se pudo guardar el modelo seleccionado:", error);
+    showModelNotice("El modelo se usará ahora, pero no se pudo guardar la selección en este navegador.");
+  }
+}
+
+$("chat-model").addEventListener("change", () => {
+  selectedChatModel = $("chat-model").value;
+  $("models-error").hidden = true;
+  saveChatModel(selectedChatModel);
+  if (current?.id === "rag") updatePreview();
+});
 
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
@@ -59,11 +109,12 @@ for (const group of new Set(endpoints.map((endpoint) => endpoint.group))) {
     link.addEventListener("click", () => setMenu(false));
     section.append(link);
   }
+  $("endpoint-count").textContent = endpoints.length;
   $("endpoint-nav").append(section);
 }
 
 function valuesForCurrent() {
-  if (current.id === "rag") return { question: $("chat-question").value };
+  if (current.id === "rag") return { question: $("chat-question").value, chat_model: selectedChatModel };
   return Object.fromEntries(new FormData($("endpoint-form")));
 }
 
@@ -180,7 +231,7 @@ function renderPage() {
   $("page-eyebrow").textContent = current.group.toUpperCase();
   $("page-title").textContent = current.id === "rag" ? "Habla con tus documentos." : current.title;
   $("page-description").textContent = current.description;
-  $("page-number").textContent = `${String(endpoints.indexOf(current) + 1).padStart(2, "0")} / 18`;
+  $("page-number").textContent = `${String(endpoints.indexOf(current) + 1).padStart(2, "0")} / ${endpoints.length}`;
   $("request-method").textContent = current.method;
   $("request-method").className = `method ${current.method.toLowerCase()}`;
   $("request-details").open = current.id !== "rag";
@@ -279,6 +330,7 @@ function renderMessage(message) {
   article.append(element("div", "avatar", message.role === "user" ? "TÚ" : "SN"));
   const card = element("div", "message-card");
   card.append(element("div", "message-label", message.role === "user" ? "TÚ" : message.pending ? "SNE-NL · CONSULTANDO DOCUMENTOS" : message.error ? "SNE-NL · NO SE COMPLETÓ LA CONSULTA" : "SNE-NL · RESPUESTA DOCUMENTAL"));
+  if (message.data?.chat_model) card.append(element("div", "form-text", `Modelo: ${message.data.chat_model}`));
   const content = element("div", "message-text");
   if (message.role === "assistant" && message.data && !message.error && !message.pending) {
     content.classList.add("markdown-body");
@@ -326,6 +378,8 @@ function setChatBusy(busy) {
   $("cancel-chat").hidden = !busy;
   $("chat-question").readOnly = busy;
   $("new-chat").disabled = busy;
+  $("chat-model").disabled = busy || !modelsLoaded;
+  $("retry-models").disabled = busy || $("model-info").getAttribute("aria-busy") === "true";
   $("chat-state").textContent = busy ? "Buscando fuentes y preparando la respuesta…" : "Respuestas basadas en tu biblioteca";
 }
 
@@ -353,7 +407,7 @@ $("chat-form").addEventListener("submit", async (event) => {
   messages.push(reply);
   renderChat();
   setChatBusy(true);
-  await performRequest(current, { question }, (result, elapsed, controller) => {
+  await performRequest(current, { question, chat_model: selectedChatModel }, (result, elapsed, controller) => {
     reply.pending = false;
     reply.elapsed = elapsed;
     try {

@@ -5,7 +5,7 @@ const limit = (value, max) => ({ name: "limit", label: "Máximo de resultados", 
 const text = (name, label) => ({ name, label, type: "text", location: "query" });
 
 export const endpoints = [
-  { id: "rag", path: "/ai/askRAG", method: "POST", group: "Conversación", title: "Chat RAG", description: "Pregunta, conecta ideas y encuentra respuestas en tus documentos.", fields: [{ name: "question", label: "Pregunta", type: "textarea", location: "query", required: true }] },
+  { id: "rag", path: "/ai/askRAG", method: "POST", group: "Conversación", title: "Chat RAG", description: "Pregunta, conecta ideas y encuentra respuestas en tus documentos.", fields: [{ name: "question", label: "Pregunta", type: "textarea", location: "query", required: true }, { name: "chat_model", label: "Modelo de chat seleccionado", type: "text", location: "query" }] },
   { id: "documents", path: "/documents", method: "GET", group: "Documentos", title: "Listar documentos", description: "Consulta los documentos almacenados y sus metadatos.", fields: [] },
   { id: "document-search", path: "/documents/search", method: "GET", group: "Documentos", title: "Buscar documentos", description: "Filtra la biblioteca por texto, nombre de archivo o tipo de contenido.", fields: [text("q", "Texto de búsqueda"), text("filename", "Nombre de archivo"), text("content_type", "Tipo MIME"), limit(20, 100), { name: "offset", label: "Desplazamiento", type: "number", location: "query", min: 0, default: 0 }] },
   { id: "document", path: "/documents/{document_id}", method: "GET", group: "Documentos", title: "Ver documento", description: "Recupera el texto extraído, los metadatos y los detalles de un documento.", fields: [documentId] },
@@ -20,6 +20,7 @@ export const endpoints = [
   { id: "test-chunk", path: "/ai/chunk/test", method: "POST", group: "Pruebas", title: "Probar fragmentación", description: "Inspecciona cómo se divide un texto de ejemplo en fragmentos.", fields: [] },
   { id: "test-relevance", path: "/ai/relevance/test", method: "GET", group: "Pruebas", title: "Probar relevancia", description: "Compara la evaluación de un fragmento relevante y otro irrelevante.", fields: [] },
   { id: "welcome", path: "/", method: "GET", group: "Sistema", title: "Información de la API", description: "Consulta la información que publica la API. Su respuesta puede incluir configuración sensible; no la compartas.", fields: [] },
+  { id: "models", path: "/ai/models", method: "GET", group: "Sistema", title: "Modelos RAG", description: "Consulta los modelos de chat activos en modelos_rag y los modelos configurados por defecto.", fields: [] },
   { id: "health", path: "/health", method: "GET", group: "Sistema", title: "Estado del servicio", description: "Comprueba que la API está disponible.", fields: [] },
   { id: "health-tika", path: "/health/tika", method: "GET", group: "Sistema", title: "Estado de Tika", description: "Comprueba la conexión con Apache Tika y consulta su versión.", fields: [] },
   { id: "health-database", path: "/health/database", method: "GET", group: "Sistema", title: "Estado de PostgreSQL", description: "Comprueba la conexión con la base de datos documental.", fields: [] },

@@ -21,6 +21,9 @@ test("RAG usa POST y query codificada, nunca un cuerpo JSON o un historial inven
   assert.equal(request.options.body, undefined);
   assert.equal(new URL(request.url, "http://localhost").searchParams.get("question"), "¿Qué es RAG? & Tika + Docling");
   assert.equal(new URL(request.url, "http://localhost").pathname, "/api/ai/askRAG");
+  assert.equal(new URL(request.url, "http://localhost").searchParams.has("chat_model"), false);
+  const selected = buildRequest(endpoint("rag"), { question: "Pregunta", chat_model: "modelo-chat:9b" });
+  assert.equal(new URL(selected.url, "http://localhost").searchParams.get("chat_model"), "modelo-chat:9b");
   assert.throws(() => buildRequest(endpoint("rag"), { question: "   " }), /obligatorio/);
 });
 
@@ -117,10 +120,11 @@ test("cabecera obtiene solo los modelos sin exponer otros datos de configuració
     embed_model: "modelo-embedding:latest",
     database_url: "must-not-reach-browser",
     LLM_URL: "private-upstream",
+    modelos: [{ id: 1, nombre: "Chat de prueba", modelo: "modelo-chat:9b", private_value: "must-not-reach-browser" }],
   };
   let status = 200;
   const mock = http.createServer((request, response) => {
-    assert.equal(request.url, "/");
+    assert.equal(request.url, "/ai/models");
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(config));
   });
@@ -131,13 +135,19 @@ test("cabecera obtiene solo los modelos sin exponer otros datos de configuració
   const response = await fetch(`${origin}/app-config`);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
-  assert.deepEqual(await response.json(), { chat_model: "modelo-chat:9b", embed_model: "modelo-embedding:latest" });
-  config = { chat_model: null, embed_model: "" };
+  assert.deepEqual(await response.json(), {
+    chat_model: "modelo-chat:9b",
+    embed_model: "modelo-embedding:latest",
+    modelos: [{ id: 1, nombre: "Chat de prueba", modelo: "modelo-chat:9b" }],
+  });
+  config = { chat_model: null, embed_model: "", modelos: [] };
   assert.deepEqual(await (await fetch(`${origin}/app-config`)).json(), config);
   config = { database_url: "must-not-reach-browser" };
   const invalid = await fetch(`${origin}/app-config`);
   assert.equal(invalid.status, 502);
   assert.doesNotMatch(await invalid.text(), /must-not-reach-browser/);
+  config = { chat_model: "default-chat", embed_model: "", modelos: [{ id: 1 }] };
+  assert.equal((await fetch(`${origin}/app-config`)).status, 502);
   status = 500;
   assert.equal((await fetch(`${origin}/app-config`)).status, 502);
 });

@@ -15,7 +15,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
       <a class="brand" href="#/rag"><span class="brand-mark" aria-hidden="true">SN</span><span>SNE-NL<small>LABORATORIO DOCUMENTAL</small></span></a>
       <button class="btn new-chat" id="new-chat" type="button"><span aria-hidden="true">＋</span> Nueva conversación</button>
-      <div class="sidebar-label">EXPLORA TU API <span>18</span></div>
+      <div class="sidebar-label">EXPLORA TU API <span id="endpoint-count">19</span></div>
       <nav id="endpoint-nav" aria-label="Endpoints"></nav>
       <div class="sidebar-footer"><span class="status-dot"></span> Document Processing API <small>Un espacio para tus documentos.</small></div>
     </aside>
@@ -28,7 +28,9 @@
         </div>
         <div class="header-details">
           <div class="model-info" id="model-info" aria-label="Modelos de la aplicación" aria-busy="true">
-            <span class="model-badge">Chat: <strong id="chat-model">Cargando…</strong></span>
+            <label class="model-badge model-select-label" for="chat-model">Chat RAG:
+              <select id="chat-model" class="model-select" title="Modelo para las próximas preguntas RAG. Solo afecta a este navegador." disabled><option value="">Cargando…</option></select>
+            </label>
             <span class="model-badge">Embeddings: <strong id="embed-model">Cargando…</strong></span>
           </div>
           <span class="environment-badge"><span class="status-dot"></span> API · proxy local</span>
@@ -39,7 +41,7 @@
       <main id="main" tabindex="-1">
         <div class="page-heading">
           <div><p class="eyebrow" id="page-eyebrow">INTELIGENCIA DOCUMENTAL</p><h1 id="page-title">Habla con tus documentos.</h1><p id="page-description" class="page-description"></p></div>
-          <span class="page-number" id="page-number" aria-hidden="true">01 / 18</span>
+          <span class="page-number" id="page-number" aria-hidden="true">01 / 19</span>
         </div>
         <section class="request-panel" aria-label="Detalles de la petición">
           <div class="request-line"><span id="request-method" class="method post">POST</span><code id="request-url"></code><button type="button" class="btn btn-sm copy-button" id="copy-url">Copiar URL</button></div>
