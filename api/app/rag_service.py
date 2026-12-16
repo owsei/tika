@@ -424,9 +424,9 @@ def evaluate_relevance(results):
 
     return filtered_rows, evaluations
 
-async def rerank_chunks(question: str, rows: list, top_k: int = 3):
+async def rerank_chunks(question: str, rows: list, top_k: int = 3, *, chat_model: str | None = None):
     """
-    Reordena fragmentos mediante Qwen.
+    Reordena fragmentos mediante el modelo de chat seleccionado.
 
     Recibe filas con el formato de hybrid_search:
       0 document_id
@@ -442,7 +442,7 @@ async def rerank_chunks(question: str, rows: list, top_k: int = 3):
       ranking: puntuaciones y motivos
       status: estado de la operación
 
-    Si Qwen falla, conserva el orden original.
+    Si el modelo falla, conserva el orden original.
     """
 
     logger = logging.getLogger(__name__)
@@ -522,13 +522,13 @@ RESPUESTA JSON:
 """
 
     # --------------------------------------------------------
-    # 3. Solicitar las puntuaciones a Qwen
+    # 3. Solicitar las puntuaciones al modelo
     # --------------------------------------------------------
 
     try:
 
         response = await asyncio.wait_for(
-            generate_response(prompt),
+            generate_response(prompt, model=chat_model),
             timeout=RERANK_TIMEOUT
         )
 
@@ -675,7 +675,7 @@ RESPUESTA JSON:
 
         return selected_rows, ranking, "fallback"
 
-async def ask_question(question: str, get_db_connection):
+async def ask_question(question: str, get_db_connection, *, chat_model: str | None = None):
     """
     Motor RAG con búsqueda híbrida, evaluación de relevancia
     y expansión del contexto documental.
@@ -758,7 +758,8 @@ async def ask_question(question: str, get_db_connection):
             await rerank_chunks(
                 question=question,
                 rows=filtered_rows,
-                top_k=RERANK_TOP_K
+                top_k=RERANK_TOP_K,
+                chat_model=chat_model
             )
         )
 
@@ -975,10 +976,10 @@ async def ask_question(question: str, get_db_connection):
     """
 
     # ============================================================
-    # 9. GENERAR RESPUESTA MEDIANTE QWEN
+    # 9. GENERAR RESPUESTA MEDIANTE EL MODELO SELECCIONADO
     # ============================================================
 
-    answer = await generate_response(prompt)
+    answer = await generate_response(prompt, model=chat_model)
 
     # ============================================================
     # 10. DEVOLVER RESPUESTA, FUENTES Y EVALUACIONES

@@ -4,11 +4,12 @@ import httpx
 
 
 
-async def generate_response(prompt: str) -> str:
-    """Genera una respuesta mediante el modelo Qwen."""
+async def generate_response(prompt: str, *, model: str | None = None) -> str:
+    """Genera una respuesta con el modelo indicado o el configurado."""
+    selected_model = model if model is not None else os.getenv("CHAT_MODEL")
     print(f"Generating response for prompt: {prompt}")
     print(f"Using LLM_URL: {os.getenv('LLM_URL')}")
-    print(f"Using CHAT_MODEL: {os.getenv('CHAT_MODEL')}")
+    print(f"Using CHAT_MODEL: {selected_model}")
     print(f"Using EMBED_MODEL: {os.getenv('EMBED_MODEL')}")
     print(f"Prompt length: {len(prompt)}")
     print(f"Prompt preview: {prompt[:100]}")  # Muestra los primeros 100 caracteres del prompt
@@ -16,7 +17,7 @@ async def generate_response(prompt: str) -> str:
         response = await client.post(
             f"{os.getenv('LLM_URL')}/api/generate",
             json={
-                "model": os.getenv("CHAT_MODEL"),
+                "model": selected_model,
                 "prompt": prompt,
                 "stream": False
             }

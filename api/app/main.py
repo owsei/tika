@@ -1,4 +1,5 @@
 import os
+import logging
 import httpx
 import psycopg
 
@@ -11,6 +12,7 @@ from rag_service import ask_question, expand_context
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
 
+logger = logging.getLogger(__name__)
 
 
 # ZONA DE VARIABLES DE ENTORNO Y CONFIGURACION
@@ -998,9 +1000,43 @@ async def ask_documents(
             detail=f"Error de PostgreSQL: {str(error)}"
         )
 
+@app.get("/ai/models")
+async def list_rag_models():
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT id, nombre, modelo
+                    FROM modelos_rag
+                    WHERE activo
+                    ORDER BY orden, nombre, id
+                    """
+                )
+                rows = cur.fetchall()
+        return {
+            "chat_model": CHAT_MODEL,
+            "embed_model": EMBED_MODEL,
+            "modelos": [
+                {"id": row[0], "nombre": row[1], "modelo": row[2]}
+                for row in rows
+            ],
+        }
+    except psycopg.Error as error:
+        logger.error("No se pudo consultar modelos_rag: %s", type(error).__name__)
+        raise HTTPException(
+            status_code=503,
+            detail="No se pudo consultar modelos_rag; comprueba que la tabla esté creada y accesible.",
+        ) from error
+
+
 @app.post("/ai/askRAG")
 # async def ai_askRAG(request: AskRequest,Request: Request):
-async def ai_askRAG(question: str,Request: Request):
+async def ai_askRAG(
+    question: str,
+    Request: Request,
+    chat_model: str | None = Query(default=None, min_length=1, max_length=200),
+):
     """
     Endpoint RAG.
     
@@ -1029,17 +1065,40 @@ async def ai_askRAG(question: str,Request: Request):
             )
 
 
+        selected_model = CHAT_MODEL
+        if chat_model is not None:
+            selected_model = chat_model.strip()
+            if not selected_model:
+                raise HTTPException(status_code=400, detail="El modelo de chat no puede estar vacío.")
+            try:
+                with get_db_connection() as conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT modelo FROM modelos_rag WHERE modelo = %s AND activo",
+                            (selected_model,),
+                        )
+                        available_model = cur.fetchone()
+            except psycopg.Error as error:
+                logger.error("No se pudo validar el modelo RAG: %s", type(error).__name__)
+                raise HTTPException(status_code=503, detail="No se pudo validar el modelo de chat en modelos_rag.") from error
+            if available_model is None:
+                raise HTTPException(status_code=400, detail="El modelo no está activo o no existe en modelos_rag.")
+        if not selected_model:
+            raise HTTPException(status_code=503, detail="No hay un modelo de chat configurado.")
+
         # 2. Ejecutar el motor RAG
         print(f"Pregunta recibida: {question}")
         result = await ask_question(
             question,
-            get_db_connection
+            get_db_connection,
+            chat_model=selected_model
         )
 
         # 3. Devolver respuesta y fuentes
         return {
             "success": True,
             "question": question,
+            "chat_model": selected_model,
             "answer": result["answer"],
             "sources": result["sources"],
             "evaluations": result.get("evaluations", []),
