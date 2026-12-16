@@ -28,7 +28,7 @@ DOCLING_URL = os.getenv("DOCLING_URL", "http://localhost:5001")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://tika_user:password@localhost:5432/tika_db"
+    "postgresql://tika_user:tika_pass@localhost:5432/tika_db"
 )
 
 MAX_FILE_SIZE = 25 * 1024 * 1024
@@ -37,6 +37,7 @@ MIN_SIMILARITY = 0.50
 LLM_URL = os.getenv("LLM_URL")
 CHAT_MODEL = os.getenv("CHAT_MODEL")
 EMBED_MODEL = os.getenv("EMBED_MODEL")
+DATABASE_URL= os.getenv("DATABASE_URL")
 
 # FIN ZONA DE VARIABLES DE ENTORNO Y CONFIGURACION
 
@@ -100,7 +101,8 @@ async def default():
         "message": "Welcome to the Document Processing API",
         "LLM_URL": LLM_URL,
         "chat_model": CHAT_MODEL,
-        "embed_model": EMBED_MODEL
+        "embed_model": EMBED_MODEL,
+        "database_url": DATABASE_URL
     }
 
 # FUNCIONES DE TESTEO Y SALUD DEL SERVICIO
@@ -1003,12 +1005,12 @@ async def ai_askRAG(question: str,Request: Request):
     Endpoint RAG.
     
     Recibe una pregunta, busca información relevante
-    en PostgreSQL y genera una respuesta con Qwen.
+    en PostgreSQL y genera una respuesta con el LLM configurado.
     """
 
     try:
         # 0. Obtener el token de la cabecera Authorization
-        print(Request.headers)
+        # print(Request.headers)
         # token = Request.headers.get("Authorization", "").replace("Bearer ", "")
         # if token != "5dFJdjg8BtO3UvoVBGtyKo4kCj6uSTWfkDWPYFZrIroXdIMaFXbVI1ThhydmAT1Z":
         #     raise HTTPException(
@@ -1040,7 +1042,9 @@ async def ai_askRAG(question: str,Request: Request):
             "question": question,
             "answer": result["answer"],
             "sources": result["sources"],
-            "evaluations": result.get("evaluations", [])
+            "evaluations": result.get("evaluations", []),
+            "ranking": result.get("ranking", []),
+            "reranking_status": result.get("reranking_status", "disabled")
         }
 
     except HTTPException:

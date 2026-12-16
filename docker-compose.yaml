@@ -1,6 +1,24 @@
 
 services:
 
+  # Interfaz Bootstrap y proxy del mismo origen hacia la API
+  web:
+    hostname: web
+    container_name: web
+    build:
+      context: ./web
+      dockerfile: dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      API_UPSTREAM: http://api:8000
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - tika-net
+
   # Motor de extracción documental
   tika:
     image: apache/tika:4.2.0-2-full
@@ -50,6 +68,18 @@ services:
     networks:
       - tika-net
 
+  #pgAdmin 
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8088:80"
+    networks:
+      - tika-net
+
   # API desarrollada con Python
   api:
     build:
@@ -64,10 +94,13 @@ services:
     environment:
       TIKA_URL: http://tika:9998
       DOCLING_URL: http://docling:5001
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: ${DATABASE_URL}
       LLM_URL: ${LLM_URL}
       CHAT_MODEL: ${CHAT_MODEL}
       EMBED_MODEL: ${EMBED_MODEL}
+      RERANK_TOP_K: "3"
+      RERANK_TIMEOUT: "90"
+      ENABLE_RERANKING: "1"
     volumes:
       - ./documents:/app/documents
     depends_on:

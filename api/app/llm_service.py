@@ -1,6 +1,9 @@
 import os
 import httpx
 
+
+
+
 async def generate_response(prompt: str) -> str:
     """Genera una respuesta mediante el modelo Qwen."""
     print(f"Generating response for prompt: {prompt}")

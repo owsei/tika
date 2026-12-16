@@ -1,0 +1,105 @@
+import http from "node:http";
+import https from "node:https";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+
+const directory = dirname(fileURLToPath(import.meta.url));
+const assets = new Map([
+  ["/", ["index.html", "text/html; charset=utf-8"]],
+  ["/index.html", ["index.html", "text/html; charset=utf-8"]],
+  ["/app.mjs", ["app.mjs", "text/javascript; charset=utf-8"]],
+  ["/api.mjs", ["api.mjs", "text/javascript; charset=utf-8"]],
+  ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
+]);
+
+function jsonError(response, status, detail) {
+  if (response.destroyed) return;
+  if (response.headersSent) {
+    response.destroy();
+    return;
+  }
+  response.removeHeader("Content-Length");
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify({ detail }));
+}
+
+export function createWebServer(upstream = "http://127.0.0.1:8000") {
+  const target = new URL(upstream);
+  if (!["http:", "https:"].includes(target.protocol) || target.username || target.password || target.pathname !== "/" || target.search || target.hash) {
+    throw new Error("API_UPSTREAM debe ser un origen HTTP(S) sin ruta, credenciales ni parámetros.");
+  }
+  const server = http.createServer(async (request, response) => {
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Referrer-Policy", "no-referrer");
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    const url = new URL(request.url, "http://localhost");
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      // Assign the path separately: a user-controlled //path must never change the upstream host.
+      const destination = new URL(target);
+      destination.pathname = url.pathname.slice(4) || "/";
+      destination.search = url.search;
+      const headers = { ...request.headers, host: target.host };
+      for (const name of ["connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade"]) delete headers[name];
+      const proxy = (target.protocol === "https:" ? https : http).request(destination, { method: request.method, headers }, (apiResponse) => {
+        response.statusCode = apiResponse.statusCode;
+        for (const name of ["content-type", "content-length"]) {
+          if (apiResponse.headers[name]) response.setHeader(name, apiResponse.headers[name]);
+        }
+        apiResponse.on("error", () => {
+          console.error("La respuesta de la API se interrumpió.");
+          jsonError(response, 502, "La API interrumpió la respuesta.");
+        });
+        apiResponse.pipe(response);
+      });
+      proxy.setTimeout(600_000, () => {
+        jsonError(response, 504, "La API superó los 10 minutos de espera.");
+        proxy.destroy();
+      });
+      proxy.on("error", (error) => {
+        console.error(`Error de conexión con la API: ${error.code || error.name}`);
+        jsonError(response, 502, "No se pudo conectar con la API. Comprueba que el servicio api esté disponible y que API_UPSTREAM sea correcto.");
+      });
+      request.on("aborted", () => proxy.destroy());
+      response.on("close", () => {
+        if (!response.writableFinished) proxy.destroy();
+      });
+      request.pipe(proxy);
+      return;
+    }
+    if (!["GET", "HEAD"].includes(request.method)) {
+      response.setHeader("Allow", "GET, HEAD");
+      jsonError(response, 405, "Método no permitido para archivos estáticos.");
+      return;
+    }
+    const asset = assets.get(url.pathname);
+    if (!asset) {
+      jsonError(response, 404, "Recurso no encontrado.");
+      return;
+    }
+    try {
+      const content = await readFile(join(directory, asset[0]));
+      response.writeHead(200, { "Content-Type": asset[1], "Content-Length": content.length });
+      response.end(request.method === "HEAD" ? undefined : content);
+    } catch (error) {
+      console.error(`No se pudo servir ${asset[0]}: ${error.code || error.name}`);
+      jsonError(response, 500, "No se pudo leer un archivo de la web.");
+    }
+  });
+  server.requestTimeout = 660_000;
+  return server;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const port = Number(process.env.PORT || 8080);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT debe ser un entero entre 1 y 65535.");
+  const server = createWebServer(process.env.API_UPSTREAM);
+  server.on("error", (error) => {
+    console.error(`No se pudo iniciar la web: ${error.message}`);
+    process.exitCode = 1;
+  });
+  server.listen(port, process.env.HOST || "127.0.0.1", () => {
+    console.log(`SNE-NL disponible en http://localhost:${port}`);
+  });
+}
