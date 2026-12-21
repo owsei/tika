@@ -18,11 +18,7 @@ async def generate_response(prompt: str, *, model: str | None = None) -> str:
         "messages": [
             {"role": "system", "content": "Responde de forma breve y clara."},
             {"role": "user", "content": prompt},
-        ],
-        "temperature": 0.3,
-        "max_tokens": 256,
-        "stream": False,
-
+        ]
     }
     
     

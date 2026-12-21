@@ -1058,7 +1058,7 @@ async def set_global_chat_model(
                 else:
                     cur.execute("DELETE FROM configuracion_rag WHERE id = 1")
     except psycopg.Error as error:
-        logger.error("No se pudo guardar el modelo global: %s", type(error).__name__)
+        print(f"No se pudo guardar el modelo global: {type(error).__name__}")
         raise HTTPException(status_code=503, detail="No se pudo guardar el modelo global en PostgreSQL.") from error
     return {"chat_model": selected_model or environment_model, "embed_model": EMBED_MODEL}
 
@@ -1087,7 +1087,7 @@ async def ai_askRAG(
 
         # 1. Validar la pregunta
         print(f"¡¡¡¡¡¡AI RAG Pregunta recibida: {question}!!!!!")
-        logger.info("Pregunta recibida: %s", question)
+        
         question = question.strip()
 
         if not question:
@@ -1111,7 +1111,7 @@ async def ai_askRAG(
                         )
                         available_model = cur.fetchone()
             except psycopg.Error as error:
-                logger.error("No se pudo validar el modelo RAG: %s", type(error).__name__)
+                print(f"No se pudo validar el modelo RAG: {type(error).__name__}")
                 raise HTTPException(status_code=503, detail="No se pudo validar el modelo de chat en modelos_rag.") from error
             if available_model is None:
                 raise HTTPException(status_code=400, detail="El modelo no está activo o no existe en modelos_rag.")
@@ -1122,7 +1122,6 @@ async def ai_askRAG(
 
         # 2. Ejecutar el motor RAG
         print(f"Pregunta recibida: {question}")
-        logger.info("Ejecutando motor RAG para la pregunta: %s", question)
         result = await ask_question(
             question,
             get_db_connection,

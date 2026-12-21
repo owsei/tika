@@ -1,12 +1,15 @@
 import os
+import logging
 
-from fastapi import logger
 from llm_service import generate_response, generate_embedding
 
 import asyncio
 import json
 import logging
 import re
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
 
 # Umbrales iniciales: los ajustaremos con las pruebas.
 MIN_VECTOR_SIMILARITY = float(
@@ -773,7 +776,6 @@ async def ask_question(question: str, get_db_connection, *, chat_model: str | No
     selected_primary_rows = []
     context_length = 0
     print(f"Preparando la estructura del contexto")
-    logger.info("Preparando la estructura del contexto")
     def add_chunk(row, origin, scores=None):
         """
         Añade un fragmento al contexto si no está duplicado
