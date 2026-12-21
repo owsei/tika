@@ -1,0 +1,17 @@
+FROM node:24-alpine AS build
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY app.mjs api.mjs markdown.mjs ./
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+COPY --chown=node:node index.html styles.css api.mjs server.mjs ./
+COPY --from=build --chown=node:node /build/dist ./dist
+USER node
+ENV HOST=0.0.0.0
+ENV PORT=8080
+ENV API_UPSTREAM=http://api:8000
+EXPOSE 8080
+CMD ["node", "server.mjs"]

@@ -1,0 +1,15 @@
+﻿INFORME TECNICO
+
+Proyecto: Plataforma Smart City Pamplona
+
+Sistema: Gestion de sensores urbanos
+
+Sensores instalados:
+- Calidad del aire
+- Temperatura
+- Humedad
+- Tráfico
+
+Base de datos: PostgreSQL
+
+Fecha: 26/11/2026

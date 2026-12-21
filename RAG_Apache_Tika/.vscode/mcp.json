@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "azure-devops-poc": {
+      "type": "stdio",
+      "command": "C:\\Users\\pmesparza\\Desktop\\AzureDevOpsMcp-v0.1.0-poc\\AzureDevOpsMcp.exe",
+      "args": [],
+      "env": {
+        "AZURE_DEVOPS_URL": "https://tfsapp.tracasa.es:8088/tfs",
+        "AZURE_DEVOPS_COLLECTION": "SITCollection",
+        "AZURE_DEVOPS_PROJECT": "GIS_Common",
+        "AZURE_DEVOPS_AREA": "GIS_Common\\POC Desarrollo con agentes"
+      }
+    }
+  }
+}

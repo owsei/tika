@@ -1,0 +1,45 @@
+
+### Pregunta al endpoint RAG con token
+curl -X POST http://localhost:8000/ai/askRAG \ 
+    -H "Content-Type: application/json" \ 
+    -H "Authorization: Bearer 5dFJdjg8BtO3UvoVBGtyKo4kCj6uSTWfkDWPYFZrIroXdIMaFXbVI1ThhydmAT1Z" \ 
+    -d '{
+        "question": "¿que son datos comunes?"
+    }'
+
+
+### MCP
+
+curl -X POST http://localhost:9001/mcp \ 
+    -H "Content-Type: application/json" \ 
+    -H "Accept: application/json, text/event-stream" \ 
+    -H "Procedencia: TEST_Http" \ 
+    -H "MCP-Protocol-Version: 2025-03-26" \ 
+    -d '{
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {}
+    }'
+
+
+### Listar modelos disponibles
+curl -H "Authorization: Bearer mag-8OdbwJQ5GTHSulljjwVF4lKQ5ciK6sN6" http://petersoft.ddns.net:10100/inference/v1/models
+
+###
+
+curl http://petersoft.ddns.net:1234/v1/embeddings \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "text-embedding-nomic-embed-text-v1.5",
+    "input": "Some text to embed"
+}'
+
+###
+curl http://petersoft.ddns.net:1234/api/v1/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "lfm2.5-8b-a1b",
+    "system_prompt": "",
+    "input": "¿Cuál es tu color favorito?"
+}'

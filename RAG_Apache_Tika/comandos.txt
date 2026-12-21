@@ -1,0 +1,487 @@
+LISTAR MODELOS QUE ESTAN CORRIENDO
+docker exec -it ollama ollama ps
+
+LANZAR MENSAJE AL MODELO
+docker exec -it ollama ollama run qwen2.5-coder:7b "hola"
+
+
+docker-compose up -d api
+
+¿Qué es Apache Tika y para qué sirve?
+"similarity": 0.774771392345434
+
+¿Cómo se extrae el texto de un documento PDF?
+"similarity": 0.5765413722508351
+
+¿Cómo almacenamos los vectores en PostgreSQL?
+"similarity": 0.7523866974191001
+
+¿Qué función tiene Ollama en nuestro proyecto?
+ "similarity": 0.6302837483891386
+
+ 
+
+ {
+  "question": "¿Qué es Apache Tika?",
+  "model": "qwen2.5-coder:7b",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7847529627014923
+    }
+  ]
+}
+
+{
+  "question": "¿Cómo se almacenan los vectores?",
+  "model": "qwen2.5-coder:7b",
+  "answer": "Los vectores en la memoria se almacenan de la siguiente manera:\n\n- El nombre del array, como por ejemplo `vector`, es la dirección simbólica donde se localiza el array en memoria.\n\n- Para acceder a un elemento específico del array, se utiliza un subíndice que indica cuántos elementos se deben desplazar desde la dirección base del array (`vector[0]`) hasta el elemento deseado.\n\n- El desplazamiento en memoria se calcula por el compilador basándose en el tipo de dato de los elementos del array. Por ejemplo, en un sistema de 16 bits, si el tipo de dato es `int`, desplazar un elemento significa avanzar dos bytes.\n\n- El nombre del array se corresponde con la dirección de comienzo del array.\n\n- Un elemento de un array se puede usar exactamente como una variable, y puede ser referenciado utilizando constantes, variables o expresiones enteras como subíndices.\n\n- Ejemplos de acceso a elementos de un array como variables: `a = lista[1] + lista[99]; k = 50; lista[ik] += 1; lista[ik+1] = lista[ik];`",
+  "sources": [
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 193,
+      "similarity": 0.6565912588617231
+    }
+  ]
+}
+
+
+{
+  "question": "¿Qué función tiene Ollama?",
+  "answer": "No he encontrado información relevante para responder a esta pregunta.",
+  "sources": []
+}
+
+{
+  "question": "¿Cuál fue la capital del Imperio azteca?",
+  "answer": "No he encontrado información relevante para responder a esta pregunta.",
+  "sources": []
+}
+
+
+
+************************************
+
+{
+  "question": "¿Qué es Apache Tika?",
+  "model": "qwen2.5-coder:7b",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7847529627014923
+    }
+  ]
+}
+
+{
+  "question": "¿como puedo definir un array en c++ y que tipos hay?",
+  "model": "qwen2.5-coder:7b",
+  "answer": "Para definir un array en C++, se utiliza la siguiente sintaxis:\n\n```cpp\ntipo nombre[tamaño];\n```\n\nDonde:\n- `tipo` es el tipo de datos que contiene el array (por ejemplo, `int`, `char`, `float`, etc.).\n- `nombre` es el nombre que le das a tu array.\n- `tamaño` es la cantidad de elementos que puede contener el array.\n\nPor ejemplo, si quieres definir un array de 100 enteros, podrías escribir:\n\n```cpp\nint lista[100];\n```\n\nEste array se llamará `lista` y puede contener 100 elementos, cada uno de los cuales es un número entero.\n\nAdemás, puedes inicializar un array al momento de su definición:\n\n```cpp\nint vector[] = {10, 20, 30, 40, 50};\n```\n\nEn este caso, el compilador se encarga de calcular automáticamente el tamaño del array basándose en la cantidad de valores que se proporcionan en la lista.\n\nEs importante recordar que los arrays en C++ son una estructura de datos básica que permite almacenar y acceder a una colección de elementos del mismo tipo de manera eficiente.",
+  "sources": [
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 192,
+      "similarity": 0.7425391520583138
+    }
+  ]
+}
+
+
+{
+  "question": "¿quien era el rey de itaka?",
+  "answer": "No he encontrado información relevante para responder a esta pregunta.",
+  "sources": []
+}
+
+
+********************************************
+{
+  "success": true,
+  "question": "¿Qué es Apache Tika?",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7847529627014923,
+      "text_rank": null,
+      "rrf_score": 0.01639344262295082,
+      "content": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio."
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 261,
+      "similarity": 0.5701754006900558,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "( ) ; system( \"cls\" ) ; \\] \\] Observe que el tipo tficha se utilizarlo en cualquier función del CAMPOS DE BITS ha declarado a nivel global con el fin de poder programa donde sea necesario. Un campo de bits es un conjunto de bits adyacentes dentro de una unidad direc- cionable. La sintaxis para declarar un campo de bits es la siguiente: tipo lidentifjcadorl : expresión\\_constante La expresión constante especifica el número de bits coffespondientes al cam- po y debe ser un valor entero no negativo.El tipo tiene que ser entero. A diferen- cia de ANSI C, que restringe los campos de bits a tipos int, signed int o unsigned int, C++ permite que un campo de bits sea de cualquier tipo entero; es decir, char, short, int, long, con signo o sin signo, o un tipo enumerado. No se permiten affays de campos de bits, punteros a campos de bits o funciones que retornen un campo de bits. El nombre de un campo es opcional. Los campos sin nombre sir- ven de relleno. Es posible definir como miembros de una esÍuctura (no de una unión) cam- pos de bits. El tamaño de un campo de bits no debe sobrepasar el tamaño físico de la palabra máquina; es decir, el espacio ocupado por un entero. La asignación de los campos de bits depende del hardware. Los campos de bits son asignados del más significativo al menos significativo o del menos signi- ficativo al más significativo, caso del ejemplo mostrado a continuación, según la máquina que se emplee. 202 cunsoDEPRocRAMACróNCic++"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 642,
+      "similarity": 0.5499668463936154,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "a el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función también se ejecuta paso a paso. Step Over o F10 Ejecuta el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función no se ejecuta paso a paso, sino de una sola vez. Step Out o Shift+F7 Cuando una función definida por el usuario ha sido invocada para ejecutarse paso a paso, puede ejecutarse totalmente utilizando esta orden. Step to Cursor o F7 Ejecuta el código que hay entre la última línea ejecutada y la línea donde se encuentra el punto de inserción. Show Call Stack o Ctrl+K Muestra el estado de la pila; esto es, las llamadas a funciones cuya ejecución aún no ha finalizado. Breakpoints o F9 Pone o quita un punto de parada en la línea sobre la que está el punto de inserción. QuickWatch o Shift+F9 Visualiza el valor de la variable que está bajo el punto de inserción o el valor de la expresión seleccionada (sombreada). APENDICE C CODIGOS DE CARACTERES UTILIZACION DE CARACTERES ANSI CON WINDOWS Una tabla de códigos es un juego de caracteres donde cada uno tiene asignado un número utilizado para su representación interna. Windows utiliza el juego de caracteres ANSI. Para escribir un carácter ANSI que no esté en el teclado: 1\\. Localice en la tabla que se muestra en la página siguiente el carácter ANSI que necesite y observe su código numérico. 2\\. Pulse la tecla Bloq Num (Num Lock) para"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 633,
+      "similarity": 0.5479658850319626,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "de menús y tres ventanas: la ventana locals para mostrar las variables loca- les, la ventana source para mostrar el código fuente del programa a depurar y la ventana command que permite emitir órdenes para el depurador. Labarra de menús consta de los siguientes menús: File, Edit, Search, Run, Data, Options, Calls,Windows y Help. Para seleccionar un menú, se puede optar por cualquiera de las dos formas siguientes: 1\\. Pulsar la tecla Alt,para activar la barra de menús y después la tecla corres- pondiente a la letra que se presenta en alto brillo o color diferente del menú deseado (es indiferente el utilizar mayúsculas o minúsculas). Por ejemplo R para activar elmenlú Run. 2\\. Pulsar la tecla Alt, para activar la barca de menús y utilizando las teclas de movimiento del punto de inserción, elegir el menú deseado y pulsar la tecla Entrar. Para seleccionar una orden de un menú, se puede proceder de cualquiera de las dos formas siguientes: 1\\. Pulsar la tecla correspondiente a letra que se presenta en alto brillo o color di- ferente de la orden deseada (es indiferente el utilizar mayúsculas o minúscu- las). Por ejemplo, si lo que se quiere es salir de Code View, se selecciona eL menlú File y se pulsa la tecla r coffespondiente ala orden Exit. 2\\. Utilizando las teclas de movimiento del punto de inserción, seleccionar la or- den deseada y pulsar Entrar. Algunas órdenes de estos menús tienen escrito a su derecha la tecla o teclas aceleradoras que realizan la misma operación. Por"
+    },
+    {
+      "document_id": 5,
+      "filename": "Explicación de los Embeddings de IA.pdf",
+      "chunk_index": 0,
+      "similarity": 0.546075663875907,
+      "text_rank": null,
+      "rrf_score": 0.015384615384615385,
+      "content": "Explicación de los Embeddings de IA # Explicación de los Embeddings de IA [https://gemini.google.com/app/5e8c930b281f7650](https://gemini.google.com/app/5e8c930b281f7650) User prompt: eres un profesor experto en IA y models de IA. puedes explicarme en destalle y como si fuese mi abuela que es generar embeddings Response: ¡Hola! Siéntate tranquila, pon un café y vamos despacio. Imagina que tienes una despensa gigantesca en casa y quieres organizar miles de recetas, libros y recuerdos sin poner etiquetas aburridas de la A a la Z, sino agrupando las cosas por parecido de significado. Generar embeddings es exactamente eso: traducir algo (una palabra, una frase, una foto o un audio) a una lista de números que representa su significado, de modo que una máquina pueda saber qué cosas se parecen entre sí. ### 1. ¿Por qué una máquina necesita números? A las computadoras no se les da bien \"entender\" el significado de la palabra magdalena o perro tal como lo hacemos tú o yo. Ellas trabajan con números. Si yo te pido que describas una magdalena con, digamos, cuatro pistas del 0 al 10: - ¿Es dulce? → 9 - ¿Se come en el desayuno o merienda? → 9 - ¿Es salada o picante? → 0 - ¿Ladra? → 0 Esa lista de números —`[9, 9, 0, 0]`— es su embedding (su \"huella de significado\"). Ahora imagina un croissant: `[8, 9, 0, 0]`. Sus números están muy cerca de los de la magdalena. En cambio, un ladrillo sería `[0, 0, 0, 0]` (o algo muy distinto): está lejísimos. ### 2. La gran despensa o \"mapa de"
+    }
+  ]
+}
+
+
+
+{
+  "success": true,
+  "question": "Apache Tika",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7189961430419544,
+      "text_rank": 0.09917846,
+      "rrf_score": 0.03278688524590164,
+      "content": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio."
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 174,
+      "similarity": 0.43836387094053963,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "ntinuación indica cómo realizar un bucle infinito. Para salir de un bucle infinito tiene que pulsar las teclas Ctrl+C. for (;; ) { sentencias; ) Como aplicación de la sentencia for vamos a imprimir un tablero de ajedrez en el que las casillas blancas se simbolizarán con una B y las negras con una N. Así mismo, el programa deberá marcar con \\* las casillas a las que se puede mover un alfil desde una posición dada.La solución será similar a la siguiente: Posición del affil (fi1a, columna): 3 4 B\\*BNB\\*BN NB\\*B\\*BNB BNB\\*BNBN NB\\*B\\*BNB B\\*BNB\\*BN \\*BNBNB\\*B BNBNBNB\\* NBNBNBNB Desarrollo del programa: o Primero definimos las variables que vamos autllizar en los cálculos. int fa1fi\\], calfil; /\\* posición del alftl \\*/ int fi1a, columna; /\\* posición actual \\*/ . Leer la fila y la columna en la que se coloca el alfil. CAPÍTULO 5: SENTENCIAS DE CONTROL I29 printf(\"posición de1 a1fil (fila, columna): \"),. scanf ( \" Zd %d' , \\&falfi1, \\&calfil ) ; o Partiendo de la fila 1, columna 1 y reconiendo el tablero por filas imprimir un \\*, una B o una N dependiendo de las condiciones especificadas a continua- ción. for ( f i1a = 1; f i1a \\<= 8,. f i1a++ ) { for (columna = 1; cofumna \\<= B; columna++) t /\\* Pintar el tablero de ajedrez \\*/ 1 J printf (,'\\\\n\" ¡ ; /\\* cambiar de fija \\* / \\] Imprimir un \\* si se cumple, que la suma o diferencia de la fila y columna ac- tuales, coincide con la suma o diferencia de la fila y columna donde se coloca el alfil. Imprimir una B si se cumple que la"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 12,
+      "similarity": 0.4327137905869476,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "array hash........... ................... ...... 499 EJERCTCTOS RESUELTOS ............. ......... 501 EJERCTCTOS PROPUESTOS........... ......... 503 APÉNDICES A. DEPURAR UN PROGRAMA EL DEPURADOR CODE VIEW DE MICROSOFT......... .............. 507 Compilar y enlazar un programa C par:a depurarlo .. 507 TNVOCAR A CODE VrEW........ ............... 508 Rastrear...... ...... 509 Punto de parada .................. 509 Ventanas de seguimiento.............. ......... 510 Ejecución controlada .......... 510 Ejecución automática.. ........ 510 Operaciones comunes a las ventanas locals y watch ................... 510 MENÚS DE CODE VrEW........ ................. 511 coDE vrEw coN RATÓN................ ...... 5r2 EL DEPURADOR GDB DE UNIX ........... 513 B. VISUAL C++........... ............... 515 APLICACIÓN QuickWin................ .......... 515 - UNEJEMPLOSIMPLE..... ..... 516 DEPURAR LA APLICACIÓN .................. 518 507 ÍNucB XVII C. CÓDIGOS DE CARACTERES s2l UTILIZACION DE CARACTERES ANSI CON WINDOWS .......... ................ 521 JUEGO DE CARACTERES ANSI ............ 522 UTILIZACIÓN OB CARACTERES ASCII ................. 523 JUEGO DE CARACTERES ASCII........ ... 524 cóDrcos EXTENDrDos............. ........... 525 cóDIGos DEL TECLADo.......... ............ 526 D. ÍNDICB ALFABÉTICo PROLOGO Este es un libro para aprender C, llegando a alcanzar al final, un nivel eleva- do de conocimientos. La forma en la que se ha estructurado el libro ha sido preci- samente, pensando en ese"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 642,
+      "similarity": 0.4263021550607389,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "a el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función también se ejecuta paso a paso. Step Over o F10 Ejecuta el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función no se ejecuta paso a paso, sino de una sola vez. Step Out o Shift+F7 Cuando una función definida por el usuario ha sido invocada para ejecutarse paso a paso, puede ejecutarse totalmente utilizando esta orden. Step to Cursor o F7 Ejecuta el código que hay entre la última línea ejecutada y la línea donde se encuentra el punto de inserción. Show Call Stack o Ctrl+K Muestra el estado de la pila; esto es, las llamadas a funciones cuya ejecución aún no ha finalizado. Breakpoints o F9 Pone o quita un punto de parada en la línea sobre la que está el punto de inserción. QuickWatch o Shift+F9 Visualiza el valor de la variable que está bajo el punto de inserción o el valor de la expresión seleccionada (sombreada). APENDICE C CODIGOS DE CARACTERES UTILIZACION DE CARACTERES ANSI CON WINDOWS Una tabla de códigos es un juego de caracteres donde cada uno tiene asignado un número utilizado para su representación interna. Windows utiliza el juego de caracteres ANSI. Para escribir un carácter ANSI que no esté en el teclado: 1\\. Localice en la tabla que se muestra en la página siguiente el carácter ANSI que necesite y observe su código numérico. 2\\. Pulse la tecla Bloq Num (Num Lock) para"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 261,
+      "similarity": 0.42055700315408795,
+      "text_rank": null,
+      "rrf_score": 0.015384615384615385,
+      "content": "( ) ; system( \"cls\" ) ; \\] \\] Observe que el tipo tficha se utilizarlo en cualquier función del CAMPOS DE BITS ha declarado a nivel global con el fin de poder programa donde sea necesario. Un campo de bits es un conjunto de bits adyacentes dentro de una unidad direc- cionable. La sintaxis para declarar un campo de bits es la siguiente: tipo lidentifjcadorl : expresión\\_constante La expresión constante especifica el número de bits coffespondientes al cam- po y debe ser un valor entero no negativo.El tipo tiene que ser entero. A diferen- cia de ANSI C, que restringe los campos de bits a tipos int, signed int o unsigned int, C++ permite que un campo de bits sea de cualquier tipo entero; es decir, char, short, int, long, con signo o sin signo, o un tipo enumerado. No se permiten affays de campos de bits, punteros a campos de bits o funciones que retornen un campo de bits. El nombre de un campo es opcional. Los campos sin nombre sir- ven de relleno. Es posible definir como miembros de una esÍuctura (no de una unión) cam- pos de bits. El tamaño de un campo de bits no debe sobrepasar el tamaño físico de la palabra máquina; es decir, el espacio ocupado por un entero. La asignación de los campos de bits depende del hardware. Los campos de bits son asignados del más significativo al menos significativo o del menos signi- ficativo al más significativo, caso del ejemplo mostrado a continuación, según la máquina que se emplee. 202 cunsoDEPRocRAMACróNCic++"
+    }
+  ]
+}
+
+
+*************************************************************
+{
+  "success": true,
+  "question": "¿Qué es Apache Tika?",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7847529627014923,
+      "text_rank": 0.09917846,
+      "rrf_score": 0.03278688524590164,
+      "content": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio."
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 261,
+      "similarity": 0.5701754006900558,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "( ) ; system( \"cls\" ) ; \\] \\] Observe que el tipo tficha se utilizarlo en cualquier función del CAMPOS DE BITS ha declarado a nivel global con el fin de poder programa donde sea necesario. Un campo de bits es un conjunto de bits adyacentes dentro de una unidad direc- cionable. La sintaxis para declarar un campo de bits es la siguiente: tipo lidentifjcadorl : expresión\\_constante La expresión constante especifica el número de bits coffespondientes al cam- po y debe ser un valor entero no negativo.El tipo tiene que ser entero. A diferen- cia de ANSI C, que restringe los campos de bits a tipos int, signed int o unsigned int, C++ permite que un campo de bits sea de cualquier tipo entero; es decir, char, short, int, long, con signo o sin signo, o un tipo enumerado. No se permiten affays de campos de bits, punteros a campos de bits o funciones que retornen un campo de bits. El nombre de un campo es opcional. Los campos sin nombre sir- ven de relleno. Es posible definir como miembros de una esÍuctura (no de una unión) cam- pos de bits. El tamaño de un campo de bits no debe sobrepasar el tamaño físico de la palabra máquina; es decir, el espacio ocupado por un entero. La asignación de los campos de bits depende del hardware. Los campos de bits son asignados del más significativo al menos significativo o del menos signi- ficativo al más significativo, caso del ejemplo mostrado a continuación, según la máquina que se emplee. 202 cunsoDEPRocRAMACróNCic++"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 642,
+      "similarity": 0.5499668463936154,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "a el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función también se ejecuta paso a paso. Step Over o F10 Ejecuta el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función no se ejecuta paso a paso, sino de una sola vez. Step Out o Shift+F7 Cuando una función definida por el usuario ha sido invocada para ejecutarse paso a paso, puede ejecutarse totalmente utilizando esta orden. Step to Cursor o F7 Ejecuta el código que hay entre la última línea ejecutada y la línea donde se encuentra el punto de inserción. Show Call Stack o Ctrl+K Muestra el estado de la pila; esto es, las llamadas a funciones cuya ejecución aún no ha finalizado. Breakpoints o F9 Pone o quita un punto de parada en la línea sobre la que está el punto de inserción. QuickWatch o Shift+F9 Visualiza el valor de la variable que está bajo el punto de inserción o el valor de la expresión seleccionada (sombreada). APENDICE C CODIGOS DE CARACTERES UTILIZACION DE CARACTERES ANSI CON WINDOWS Una tabla de códigos es un juego de caracteres donde cada uno tiene asignado un número utilizado para su representación interna. Windows utiliza el juego de caracteres ANSI. Para escribir un carácter ANSI que no esté en el teclado: 1\\. Localice en la tabla que se muestra en la página siguiente el carácter ANSI que necesite y observe su código numérico. 2\\. Pulse la tecla Bloq Num (Num Lock) para"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 633,
+      "similarity": 0.5479658850319626,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "de menús y tres ventanas: la ventana locals para mostrar las variables loca- les, la ventana source para mostrar el código fuente del programa a depurar y la ventana command que permite emitir órdenes para el depurador. Labarra de menús consta de los siguientes menús: File, Edit, Search, Run, Data, Options, Calls,Windows y Help. Para seleccionar un menú, se puede optar por cualquiera de las dos formas siguientes: 1\\. Pulsar la tecla Alt,para activar la barra de menús y después la tecla corres- pondiente a la letra que se presenta en alto brillo o color diferente del menú deseado (es indiferente el utilizar mayúsculas o minúsculas). Por ejemplo R para activar elmenlú Run. 2\\. Pulsar la tecla Alt, para activar la barca de menús y utilizando las teclas de movimiento del punto de inserción, elegir el menú deseado y pulsar la tecla Entrar. Para seleccionar una orden de un menú, se puede proceder de cualquiera de las dos formas siguientes: 1\\. Pulsar la tecla correspondiente a letra que se presenta en alto brillo o color di- ferente de la orden deseada (es indiferente el utilizar mayúsculas o minúscu- las). Por ejemplo, si lo que se quiere es salir de Code View, se selecciona eL menlú File y se pulsa la tecla r coffespondiente ala orden Exit. 2\\. Utilizando las teclas de movimiento del punto de inserción, seleccionar la or- den deseada y pulsar Entrar. Algunas órdenes de estos menús tienen escrito a su derecha la tecla o teclas aceleradoras que realizan la misma operación. Por"
+    },
+    {
+      "document_id": 5,
+      "filename": "Explicación de los Embeddings de IA.pdf",
+      "chunk_index": 0,
+      "similarity": 0.546075663875907,
+      "text_rank": null,
+      "rrf_score": 0.015384615384615385,
+      "content": "Explicación de los Embeddings de IA # Explicación de los Embeddings de IA [https://gemini.google.com/app/5e8c930b281f7650](https://gemini.google.com/app/5e8c930b281f7650) User prompt: eres un profesor experto en IA y models de IA. puedes explicarme en destalle y como si fuese mi abuela que es generar embeddings Response: ¡Hola! Siéntate tranquila, pon un café y vamos despacio. Imagina que tienes una despensa gigantesca en casa y quieres organizar miles de recetas, libros y recuerdos sin poner etiquetas aburridas de la A a la Z, sino agrupando las cosas por parecido de significado. Generar embeddings es exactamente eso: traducir algo (una palabra, una frase, una foto o un audio) a una lista de números que representa su significado, de modo que una máquina pueda saber qué cosas se parecen entre sí. ### 1. ¿Por qué una máquina necesita números? A las computadoras no se les da bien \"entender\" el significado de la palabra magdalena o perro tal como lo hacemos tú o yo. Ellas trabajan con números. Si yo te pido que describas una magdalena con, digamos, cuatro pistas del 0 al 10: - ¿Es dulce? → 9 - ¿Se come en el desayuno o merienda? → 9 - ¿Es salada o picante? → 0 - ¿Ladra? → 0 Esa lista de números —`[9, 9, 0, 0]`— es su embedding (su \"huella de significado\"). Ahora imagina un croissant: `[8, 9, 0, 0]`. Sus números están muy cerca de los de la magdalena. En cambio, un ladrillo sería `[0, 0, 0, 0]` (o algo muy distinto): está lejísimos. ### 2. La gran despensa o \"mapa de"
+    }
+  ]
+}
+
+{
+  "success": true,
+  "question": "Apache Tika",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7189961430419544,
+      "text_rank": 0.09917846,
+      "rrf_score": 0.03278688524590164,
+      "content": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio."
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 174,
+      "similarity": 0.43836387094053963,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "ntinuación indica cómo realizar un bucle infinito. Para salir de un bucle infinito tiene que pulsar las teclas Ctrl+C. for (;; ) { sentencias; ) Como aplicación de la sentencia for vamos a imprimir un tablero de ajedrez en el que las casillas blancas se simbolizarán con una B y las negras con una N. Así mismo, el programa deberá marcar con \\* las casillas a las que se puede mover un alfil desde una posición dada.La solución será similar a la siguiente: Posición del affil (fi1a, columna): 3 4 B\\*BNB\\*BN NB\\*B\\*BNB BNB\\*BNBN NB\\*B\\*BNB B\\*BNB\\*BN \\*BNBNB\\*B BNBNBNB\\* NBNBNBNB Desarrollo del programa: o Primero definimos las variables que vamos autllizar en los cálculos. int fa1fi\\], calfil; /\\* posición del alftl \\*/ int fi1a, columna; /\\* posición actual \\*/ . Leer la fila y la columna en la que se coloca el alfil. CAPÍTULO 5: SENTENCIAS DE CONTROL I29 printf(\"posición de1 a1fil (fila, columna): \"),. scanf ( \" Zd %d' , \\&falfi1, \\&calfil ) ; o Partiendo de la fila 1, columna 1 y reconiendo el tablero por filas imprimir un \\*, una B o una N dependiendo de las condiciones especificadas a continua- ción. for ( f i1a = 1; f i1a \\<= 8,. f i1a++ ) { for (columna = 1; cofumna \\<= B; columna++) t /\\* Pintar el tablero de ajedrez \\*/ 1 J printf (,'\\\\n\" ¡ ; /\\* cambiar de fija \\* / \\] Imprimir un \\* si se cumple, que la suma o diferencia de la fila y columna ac- tuales, coincide con la suma o diferencia de la fila y columna donde se coloca el alfil. Imprimir una B si se cumple que la"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 12,
+      "similarity": 0.4327137905869476,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "array hash........... ................... ...... 499 EJERCTCTOS RESUELTOS ............. ......... 501 EJERCTCTOS PROPUESTOS........... ......... 503 APÉNDICES A. DEPURAR UN PROGRAMA EL DEPURADOR CODE VIEW DE MICROSOFT......... .............. 507 Compilar y enlazar un programa C par:a depurarlo .. 507 TNVOCAR A CODE VrEW........ ............... 508 Rastrear...... ...... 509 Punto de parada .................. 509 Ventanas de seguimiento.............. ......... 510 Ejecución controlada .......... 510 Ejecución automática.. ........ 510 Operaciones comunes a las ventanas locals y watch ................... 510 MENÚS DE CODE VrEW........ ................. 511 coDE vrEw coN RATÓN................ ...... 5r2 EL DEPURADOR GDB DE UNIX ........... 513 B. VISUAL C++........... ............... 515 APLICACIÓN QuickWin................ .......... 515 - UNEJEMPLOSIMPLE..... ..... 516 DEPURAR LA APLICACIÓN .................. 518 507 ÍNucB XVII C. CÓDIGOS DE CARACTERES s2l UTILIZACION DE CARACTERES ANSI CON WINDOWS .......... ................ 521 JUEGO DE CARACTERES ANSI ............ 522 UTILIZACIÓN OB CARACTERES ASCII ................. 523 JUEGO DE CARACTERES ASCII........ ... 524 cóDrcos EXTENDrDos............. ........... 525 cóDIGos DEL TECLADo.......... ............ 526 D. ÍNDICB ALFABÉTICo PROLOGO Este es un libro para aprender C, llegando a alcanzar al final, un nivel eleva- do de conocimientos. La forma en la que se ha estructurado el libro ha sido preci- samente, pensando en ese"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 642,
+      "similarity": 0.4263021550607389,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "a el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función también se ejecuta paso a paso. Step Over o F10 Ejecuta el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función no se ejecuta paso a paso, sino de una sola vez. Step Out o Shift+F7 Cuando una función definida por el usuario ha sido invocada para ejecutarse paso a paso, puede ejecutarse totalmente utilizando esta orden. Step to Cursor o F7 Ejecuta el código que hay entre la última línea ejecutada y la línea donde se encuentra el punto de inserción. Show Call Stack o Ctrl+K Muestra el estado de la pila; esto es, las llamadas a funciones cuya ejecución aún no ha finalizado. Breakpoints o F9 Pone o quita un punto de parada en la línea sobre la que está el punto de inserción. QuickWatch o Shift+F9 Visualiza el valor de la variable que está bajo el punto de inserción o el valor de la expresión seleccionada (sombreada). APENDICE C CODIGOS DE CARACTERES UTILIZACION DE CARACTERES ANSI CON WINDOWS Una tabla de códigos es un juego de caracteres donde cada uno tiene asignado un número utilizado para su representación interna. Windows utiliza el juego de caracteres ANSI. Para escribir un carácter ANSI que no esté en el teclado: 1\\. Localice en la tabla que se muestra en la página siguiente el carácter ANSI que necesite y observe su código numérico. 2\\. Pulse la tecla Bloq Num (Num Lock) para"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 261,
+      "similarity": 0.42055700315408795,
+      "text_rank": null,
+      "rrf_score": 0.015384615384615385,
+      "content": "( ) ; system( \"cls\" ) ; \\] \\] Observe que el tipo tficha se utilizarlo en cualquier función del CAMPOS DE BITS ha declarado a nivel global con el fin de poder programa donde sea necesario. Un campo de bits es un conjunto de bits adyacentes dentro de una unidad direc- cionable. La sintaxis para declarar un campo de bits es la siguiente: tipo lidentifjcadorl : expresión\\_constante La expresión constante especifica el número de bits coffespondientes al cam- po y debe ser un valor entero no negativo.El tipo tiene que ser entero. A diferen- cia de ANSI C, que restringe los campos de bits a tipos int, signed int o unsigned int, C++ permite que un campo de bits sea de cualquier tipo entero; es decir, char, short, int, long, con signo o sin signo, o un tipo enumerado. No se permiten affays de campos de bits, punteros a campos de bits o funciones que retornen un campo de bits. El nombre de un campo es opcional. Los campos sin nombre sir- ven de relleno. Es posible definir como miembros de una esÍuctura (no de una unión) cam- pos de bits. El tamaño de un campo de bits no debe sobrepasar el tamaño físico de la palabra máquina; es decir, el espacio ocupado por un entero. La asignación de los campos de bits depende del hardware. Los campos de bits son asignados del más significativo al menos significativo o del menos signi- ficativo al más significativo, caso del ejemplo mostrado a continuación, según la máquina que se emplee. 202 cunsoDEPRocRAMACróNCic++"
+    }
+  ]
+}
+
+
+***********************************************
+
+{
+  "success": true,
+  "question": "¿Qué es Apache Tika?",
+  "answer": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio.",
+  "sources": [
+    {
+      "document_id": 4,
+      "filename": "ApacheTika.txt",
+      "chunk_index": 0,
+      "similarity": 0.7847529627014923,
+      "text_rank": 0.09917846,
+      "rrf_score": 0.03278688524590164,
+      "content": "Apache Tika es una biblioteca de código abierto que se utiliza para identificar y extraer el contenido estructurado de los documentos de cualquier tipo. Fue inicialmente desarrollado por Yahoo y luego adoptado por Apache. Su principal objetivo es simplificar la tarea de extraer metadatos y contenido de los archivos de los diferentes tipos de documentos, como PDFs, imágenes, hojas de cálculo y más. Tika es ampliamente utilizado en aplicaciones de búsqueda, análisis de contenido y automatización de procesos de negocio."
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 261,
+      "similarity": 0.5701754006900558,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "( ) ; system( \"cls\" ) ; \\] \\] Observe que el tipo tficha se utilizarlo en cualquier función del CAMPOS DE BITS ha declarado a nivel global con el fin de poder programa donde sea necesario. Un campo de bits es un conjunto de bits adyacentes dentro de una unidad direc- cionable. La sintaxis para declarar un campo de bits es la siguiente: tipo lidentifjcadorl : expresión\\_constante La expresión constante especifica el número de bits coffespondientes al cam- po y debe ser un valor entero no negativo.El tipo tiene que ser entero. A diferen- cia de ANSI C, que restringe los campos de bits a tipos int, signed int o unsigned int, C++ permite que un campo de bits sea de cualquier tipo entero; es decir, char, short, int, long, con signo o sin signo, o un tipo enumerado. No se permiten affays de campos de bits, punteros a campos de bits o funciones que retornen un campo de bits. El nombre de un campo es opcional. Los campos sin nombre sir- ven de relleno. Es posible definir como miembros de una esÍuctura (no de una unión) cam- pos de bits. El tamaño de un campo de bits no debe sobrepasar el tamaño físico de la palabra máquina; es decir, el espacio ocupado por un entero. La asignación de los campos de bits depende del hardware. Los campos de bits son asignados del más significativo al menos significativo o del menos signi- ficativo al más significativo, caso del ejemplo mostrado a continuación, según la máquina que se emplee. 202 cunsoDEPRocRAMACróNCic++"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 642,
+      "similarity": 0.5499668463936154,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "a el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función también se ejecuta paso a paso. Step Over o F10 Ejecuta el programa paso a paso. Si la línea a ejecutar coincide con una llamada a una función definida por el usuario, dicha función no se ejecuta paso a paso, sino de una sola vez. Step Out o Shift+F7 Cuando una función definida por el usuario ha sido invocada para ejecutarse paso a paso, puede ejecutarse totalmente utilizando esta orden. Step to Cursor o F7 Ejecuta el código que hay entre la última línea ejecutada y la línea donde se encuentra el punto de inserción. Show Call Stack o Ctrl+K Muestra el estado de la pila; esto es, las llamadas a funciones cuya ejecución aún no ha finalizado. Breakpoints o F9 Pone o quita un punto de parada en la línea sobre la que está el punto de inserción. QuickWatch o Shift+F9 Visualiza el valor de la variable que está bajo el punto de inserción o el valor de la expresión seleccionada (sombreada). APENDICE C CODIGOS DE CARACTERES UTILIZACION DE CARACTERES ANSI CON WINDOWS Una tabla de códigos es un juego de caracteres donde cada uno tiene asignado un número utilizado para su representación interna. Windows utiliza el juego de caracteres ANSI. Para escribir un carácter ANSI que no esté en el teclado: 1\\. Localice en la tabla que se muestra en la página siguiente el carácter ANSI que necesite y observe su código numérico. 2\\. Pulse la tecla Bloq Num (Num Lock) para"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 633,
+      "similarity": 0.5479658850319626,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "de menús y tres ventanas: la ventana locals para mostrar las variables loca- les, la ventana source para mostrar el código fuente del programa a depurar y la ventana command que permite emitir órdenes para el depurador. Labarra de menús consta de los siguientes menús: File, Edit, Search, Run, Data, Options, Calls,Windows y Help. Para seleccionar un menú, se puede optar por cualquiera de las dos formas siguientes: 1\\. Pulsar la tecla Alt,para activar la barra de menús y después la tecla corres- pondiente a la letra que se presenta en alto brillo o color diferente del menú deseado (es indiferente el utilizar mayúsculas o minúsculas). Por ejemplo R para activar elmenlú Run. 2\\. Pulsar la tecla Alt, para activar la barca de menús y utilizando las teclas de movimiento del punto de inserción, elegir el menú deseado y pulsar la tecla Entrar. Para seleccionar una orden de un menú, se puede proceder de cualquiera de las dos formas siguientes: 1\\. Pulsar la tecla correspondiente a letra que se presenta en alto brillo o color di- ferente de la orden deseada (es indiferente el utilizar mayúsculas o minúscu- las). Por ejemplo, si lo que se quiere es salir de Code View, se selecciona eL menlú File y se pulsa la tecla r coffespondiente ala orden Exit. 2\\. Utilizando las teclas de movimiento del punto de inserción, seleccionar la or- den deseada y pulsar Entrar. Algunas órdenes de estos menús tienen escrito a su derecha la tecla o teclas aceleradoras que realizan la misma operación. Por"
+    },
+    {
+      "document_id": 5,
+      "filename": "Explicación de los Embeddings de IA.pdf",
+      "chunk_index": 0,
+      "similarity": 0.546075663875907,
+      "text_rank": null,
+      "rrf_score": 0.015384615384615385,
+      "content": "Explicación de los Embeddings de IA # Explicación de los Embeddings de IA [https://gemini.google.com/app/5e8c930b281f7650](https://gemini.google.com/app/5e8c930b281f7650) User prompt: eres un profesor experto en IA y models de IA. puedes explicarme en destalle y como si fuese mi abuela que es generar embeddings Response: ¡Hola! Siéntate tranquila, pon un café y vamos despacio. Imagina que tienes una despensa gigantesca en casa y quieres organizar miles de recetas, libros y recuerdos sin poner etiquetas aburridas de la A a la Z, sino agrupando las cosas por parecido de significado. Generar embeddings es exactamente eso: traducir algo (una palabra, una frase, una foto o un audio) a una lista de números que representa su significado, de modo que una máquina pueda saber qué cosas se parecen entre sí. ### 1. ¿Por qué una máquina necesita números? A las computadoras no se les da bien \"entender\" el significado de la palabra magdalena o perro tal como lo hacemos tú o yo. Ellas trabajan con números. Si yo te pido que describas una magdalena con, digamos, cuatro pistas del 0 al 10: - ¿Es dulce? → 9 - ¿Se come en el desayuno o merienda? → 9 - ¿Es salada o picante? → 0 - ¿Ladra? → 0 Esa lista de números —`[9, 9, 0, 0]`— es su embedding (su \"huella de significado\"). Ahora imagina un croissant: `[8, 9, 0, 0]`. Sus números están muy cerca de los de la magdalena. En cambio, un ladrillo sería `[0, 0, 0, 0]` (o algo muy distinto): está lejísimos. ### 2. La gran despensa o \"mapa de"
+    }
+  ]
+}
+
+
+{
+  "success": true,
+  "question": "¿Cómo puedo declarar un array en C++?",
+  "answer": "Para declarar un array en C++, puedes seguir el siguiente formato general:\n\n```cpp\ntipo nombreArray[tamaño];\n```\n\nDonde:\n- `tipo` es el tipo de datos que almacenará cada elemento del array (por ejemplo, `int`, `float`, `char`, etc.).\n- `nombreArray` es el nombre que le das al array.\n- `tamaño` es el número de elementos que el array podrá almacenar.\n\nAlgunos ejemplos:\n\n1. **Declarar un array de enteros:**\n   ```cpp\n   int numeros[10];\n   ```\n   Este array `numeros` puede almacenar 10 enteros.\n\n2. **Declarar un array de caracteres:**\n   ```cpp\n   char nombre[20];\n   ```\n   Este array `nombre` puede almacenar 20 caracteres.\n\n3. **Declarar un array de flotantes:**\n   ```cpp\n   float precios[5];\n   ```\n   Este array `precios` puede almacenar 5 flotantes.\n\n4. **Declarar un array de estructuras:**\n   ```cpp\n   struct Persona {\n       int edad;\n       char nombre[50];\n   };\n\n   Persona personas[3];\n   ```\n   Este array `personas` puede almacenar 3 estructuras `Persona`.\n\n5. **Inicializar un array en la declaración:**\n   ```cpp\n   int numeros_iniciales[] = {1, 2, 3, 4, 5};\n   ```\n   En este ejemplo, el compilador calcula automáticamente el tamaño del array basándose en el número de elementos proporcionados.\n\nRecuerda que en C++, es posible declarar arrays multidimensionales, por ejemplo:\n\n```cpp\nint matriz[3][4];\n```\nEste array `matriz` es una matriz de 3 filas y 4 columnas.\n\nEs importante recordar que los índices de los arrays en C++ comienzan en 0, por lo que el primer elemento de un array de tamaño `n` se accede con `array[0]` hasta `array[n-1]`.",
+  "sources": [
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 334,
+      "similarity": 0.7469160255093658,
+      "text_rank": null,
+      "rrf_score": 0.01639344262295082,
+      "content": "eto apuntado. DECLARACION ES COMPLEJAS Una declaración compleja es un identificador calificado por más de un operador (array: \\[, puntero: x, o función: 0 ). Se pueden aplicar varias combinaciones con estos operadores sobre un identificador; sin embargo, los elementos de un array no pueden ser funciones y una función no puede devolver como resultado un array o una función. Para interpretar estas declaraciones, hay que saber que los corchetes y parén- tesis (operadores a la derecha del identificador) tienen prioridad sobre los asteris- cos (operadores a la izquierda del identificador). Los paréntesis y corchetes tienen la misma prioridad y se evalú'an de izquierda a derecha. Como último paso se aplica el tipo especificado. Utilizando paréntesis, podemos cambiar el orden de prioridades. Las expresiones entre paréntesis se evalúan primero, de más internas a más externas. 260 cunsooEPRocRAMAcróNc/c++ Una forma simple de interpretar declaraciones complejas es leerlas desde dentro hacia afuera, de acuerdo con los siguientes pasos: 1\\. Comenzar con el identificador y mirar si hacia la derecha hay corchetes o pa- réntesis. 2\\. Interpretar esos corchetes o paréntesis y mirar si hacia la izquierda hay aste- riscos. 3\\. Dentro de cada nivel de paréntesis, de más internos a más externos, aplicar las rcglas I y 2. El siguiente ejemplo clarifica lo expuesto. En él se han enumerado el identifi- cador var, los calificadores 1/, 0 y \\*, y el tipo char, en el orden de interpretación resultado"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 302,
+      "similarity": null,
+      "text_rank": 0.33268863,
+      "rrf_score": 0.01639344262295082,
+      "content": "at5l t5l; int \\*p\\[5\\]; /x array de punteros \\*/ Las declaraciones anteriores dan lugar a que el compilador de C reserve me- moria para un affay a de 25 elementos de tipo entero y para un array p de 5 ele- mentos declarados como punteros a objetos de tipo entero. Supongamos ahora que cada uno de los objetos apuntados por los elementos del array p es a su vez un alray de 5 elementos de tipo entero; esto es, la ocupa- ción de memoria será la de los 5 elementos de p más la de los 25 elementos de los 5 arrays de enteros. Más adelante aprenderemos cómo asignar estos objetos a cada uno de los elementos del array de punteros. 236 cunso ¡E pRocRAMAcróN clc++ El acceso a los elementos del array p puede hacerse utilizando la notación de punteros o utilizando la indexación igual que 1o haríamos con a. Por ejemplo, para asignar valores a los enteros referenciados por el anay p y después visualizarlos, podríamos escribir el siguiente código: i \\< 5; i++) \\] Según 1o expuesto ¿que diferencias hay entre ay p? Las ventajas que tiene el array p sobre el a, es que el acceso a un elemento se efectúa mediante una indi- rección a través de un puntero, en lugar de hacerlo mediante una multiplicacióny una suma, y que los alrays apuntados pueden ser de longitud variable. El incon- veniente es que el espacio ocupado por p y los objetos apuntados, es un poco ma- yor que el ocupado por a. Otro detalle a tener en cuenta desde el punto de vista de direcciones, es que para acceder a un entero a través"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 192,
+      "similarity": 0.7353087663650513,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "tos (subindicados del 0 al 99), cada uno de ellos de tipo int. El primer ele- mento es listafO\\] (se lee lista sub-cero), el segundo lista\\[\\] L etc. char nombre\\[40\\]; /\\* definición del array nombre con 40 elementos \\*/ Este otro ejemplo declara una variable array denominada nombre con 40 ele- mentos (subindicados del0 al 39), cada uno de ellos de tipo char. exUern int vector\\[\\]; /\\* declaración del array vector \\*/ Este ejemplo declara el array vector con elementos de tipo int. La definición actual de vector tiene que estar hecha en otra parte del programa. 146 cunso DE PRocRAMacróN c/c++ void fnEscribir(int a\\[\\], int n) { /\\* cuerpo de la funclón \\*/ ) Este ejemplo define una función fuEscribir con un parámetro d que es un anay de enteros. Cuando la función sea invocada, como primer parámeffo se pa- sará un array de enteros unidimensional. Veremos esto con detalle más adelante. Un array puede ser inicializado en el momento de su definición así: int vector \\[5\\] = {10 , 20, 30, 40, 50}; o también así: int vector\\[\\] = {10, 20, 30, 40, 50}; La diferencia entre las definiciones anteriores está en que en la última, no se ha indicado explícitamente el número de elementos. En este caso el compilador lo calcula por el número de valores especificados. La figura anterior nos dice algo más; vector, que es el nombre del array, es la dirección simbólica donde se localiza el array en memoria. Para acceder a un ele- mento se utiliza un subíndice que le indica al compilador cuántos"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 58,
+      "similarity": 0.7311370763591484,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "er habitual es- C++ y algunos compiladores C admiten una forma adicional de declarar una constante; anteponer el calificador const al nombre de la constante. Utilizando el calificador const se le dice al compilador C el tipo de la constante, su nombre y su valor. Por ejemplo, constint K= 12; El ejemplo anterior declara la constante entera K con el valor 12. Unavez que se haya declarado un objeto constante no se le puede asignar un valor. Por ello, al declararlo debe ser inicializado. Por ejemplo, como K ha sido declarado como constante, las siguientes sentencias darían lugar a un effor: K = 100; /\\* error \\*/ K++; /\\* error \\*/ ¿Por qué utilizar constantes? Utilizando constantes es más fácil modificar un programa. Por ejemplo, supon- gamos que el programa utiliza una constante de valor 100, veinfe veces. Si hemos declarado una constante K = 100 y posteriormente necesitamos cambiar el valor de la constante a 120, tendremos que modificar una sola línea, la que declara la constante. En cambio, si no hemos declarado K sino que hemos utilizado el valor 100 directamente veinte veces, tendríamos que hacer veinte cambios. CAPÍTULO 2: ELEMENTOS DEL LENGUAJE C 35 DECLARACION DE UNA VARIABLE El valor de una variable, a diferencia de una constante, puede cambiar a lo largo de la ejecución de un programa. Cada variable de un programa, debe declararse antes de ser utilizada. La declaración de una variable consiste en enunciar el nombre de la misma y asociarle un tipo. El tipo determina"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 59,
+      "similarity": 0.7290205743970523,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "n de un programa. Cada variable de un programa, debe declararse antes de ser utilizada. La declaración de una variable consiste en enunciar el nombre de la misma y asociarle un tipo. El tipo determina los valores que puede tomar la variable así como las operaciones que con ella pueden realizarse. La sintaxis correspondiente a la declaración de una variable es la siguiente: tipo ldentificadorl, identificadorl . . . donde tipo especifica el tipo fundamental o derivado de la variable (char, int, float, double, ...) e identificador indica el nombre de la variable. Por ejemplo, int contador; main ( ) { int dia, mes, anyoi float suma, preclo; j El ejemplo anterior declara cuatro variables de tipo int y dos variables de tipo float. Observe que hay dos lugares donde se puede realizar la declaración de una variable: fuera de todo bloque, entendiendo por bloque un conjunto de sentencias encerradas entre el carácter'{' y el carácfer'}', y dentro de un bloque de senten- cias, al principio del mismo en ANSI C y en cualquier parte en caso de C++. En nuestro ejemplo, se ha declarado la variable contador antes de la función main, fuera de todo bloque, y las variables dia, mes, anyo, suma y precio dentro del cuerpo de la función, dentro de un bloque de sentencias. Una variable declarada fuera de todo bloque es por defecto global y es acce- sible en el resto del fichero fuente en el que está declarada. Por el contrario, una variable declarada dentro de un bloque, es por defecto local y es"
+    }
+  ]
+}
+
+
+
+{
+  "success": true,
+  "question": "¿Qué son los embeddings de inteligencia artificial?",
+  "answer": "Los embeddings de inteligencia artificial son una representación numérica de datos como palabras, frases, imágenes o audios. Esta representación permite a las máquinas entender y procesar el significado de estos datos, facilitando tareas como el reconocimiento de patrones, la búsqueda de información y la generación de recomendaciones.",
+  "sources": [
+    {
+      "document_id": 5,
+      "filename": "Explicación de los Embeddings de IA.pdf",
+      "chunk_index": 0,
+      "similarity": 0.7129757150440555,
+      "text_rank": null,
+      "rrf_score": 0.01639344262295082,
+      "content": "Explicación de los Embeddings de IA # Explicación de los Embeddings de IA [https://gemini.google.com/app/5e8c930b281f7650](https://gemini.google.com/app/5e8c930b281f7650) User prompt: eres un profesor experto en IA y models de IA. puedes explicarme en destalle y como si fuese mi abuela que es generar embeddings Response: ¡Hola! Siéntate tranquila, pon un café y vamos despacio. Imagina que tienes una despensa gigantesca en casa y quieres organizar miles de recetas, libros y recuerdos sin poner etiquetas aburridas de la A a la Z, sino agrupando las cosas por parecido de significado. Generar embeddings es exactamente eso: traducir algo (una palabra, una frase, una foto o un audio) a una lista de números que representa su significado, de modo que una máquina pueda saber qué cosas se parecen entre sí. ### 1. ¿Por qué una máquina necesita números? A las computadoras no se les da bien \"entender\" el significado de la palabra magdalena o perro tal como lo hacemos tú o yo. Ellas trabajan con números. Si yo te pido que describas una magdalena con, digamos, cuatro pistas del 0 al 10: - ¿Es dulce? → 9 - ¿Se come en el desayuno o merienda? → 9 - ¿Es salada o picante? → 0 - ¿Ladra? → 0 Esa lista de números —`[9, 9, 0, 0]`— es su embedding (su \"huella de significado\"). Ahora imagina un croissant: `[8, 9, 0, 0]`. Sus números están muy cerca de los de la magdalena. En cambio, un ladrillo sería `[0, 0, 0, 0]` (o algo muy distinto): está lejísimos. ### 2. La gran despensa o \"mapa de"
+    },
+    {
+      "document_id": 5,
+      "filename": "Explicación de los Embeddings de IA.pdf",
+      "chunk_index": 1,
+      "similarity": 0.6577056066324234,
+      "text_rank": null,
+      "rrf_score": 0.016129032258064516,
+      "content": "un croissant: `[8, 9, 0, 0]`. Sus números están muy cerca de los de la magdalena. En cambio, un ladrillo sería `[0, 0, 0, 0]` (o algo muy distinto): está lejísimos. ### 2. La gran despensa o \"mapa de significados\" En la vida real, un modelo de IA no usa 4 pistas, sino cientos o miles (por ejemplo, 768 o 1536 números). Aunque no podamos imaginar un mapa de tantas dimensiones, la idea es la misma que un mapa de carreteras: - Las cosas con significados parecidos quedan cerca unas de otras. - Las cosas distintas quedan lejos. Por ejemplo, en ese mapa invisible: - \"Me duele la rodilla\" y \"Tengo molestias al caminar\" quedarán cerca, aunque no compartan casi ninguna palabra. - \"Receta de tortilla de patatas\" quedará lejos de ambas. ### 3. ¿Cómo se \"generan\" en la práctica? Cuando hablamos de generar embeddings, nos referimos a pasar un texto (o una imagen, audio, etc.) por un modelo de IA especializado en embeddings (distinto del modelo que charlaría contigo o escribiría un cuento). 29/11/26, 1:40 Explicación de los Embeddings de IA https://gemini.google.com/app/5e8c930b281f7650?utm\\_source=app\\_launcher\\&utm\\_medium=owned\\&utm\\_campaign=base\\_all 1/4 [https://gemini.google.com/app/5e8c930b281f7650](https://gemini.google.com/app/5e8c930b281f7650) Ese modelo ha \"leído\" tantísimos ejemplos que ha aprendido a colocar cada concepto en un lugar con sentido: 1. 1\\. Tú le das una frase, por ejemplo: \"¿Cómo calmo la tos?\". 2. 2\\. El modelo analiza el contexto (no solo palabras sueltas: no"
+    },
+    {
+      "document_id": 5,
+      "filename": "Explicación de los Embeddings de IA.pdf",
+      "chunk_index": 2,
+      "similarity": 0.6419539495788914,
+      "text_rank": null,
+      "rrf_score": 0.015873015873015872,
+      "content": "los que ha aprendido a colocar cada concepto en un lugar con sentido: 1. 1\\. Tú le das una frase, por ejemplo: \"¿Cómo calmo la tos?\". 2. 2\\. El modelo analiza el contexto (no solo palabras sueltas: no es lo mismo \"banco de sentarse\" que \"banco de dinero\"). 3. 3\\. Te devuelve una lista larga de decimales, por ejemplo: `[0.021, -0.418, 0.105, ...]`. ### 4. ¿Para qué sirve todo esto? Sin embeddings, buscar información sería como buscar una aguja en un pajar exigiendo que coincidan las palabras exactas. Con embeddings podemos hacer cosas muy útiles: - Buscadores que entienden la intención: Si buscas \"zapatos cómodos para andar mucho\" en una tienda, encuentra \"zapatillas acolchadas para caminar\" aunque no aparezca la palabra \"cómodos\". - Asistentes que consultan tus documentos: Si tienes un manual de tu lavadora y preguntas \"¿Por qué no desagua?\", el sistema convierte tu pregunta en números, busca los párrafos del manual cuyos números estén más cerca y se los pasa a la IA para que te responda con base real. - Recomendaciones: Agrupar películas, canciones o noticias parecidas a lo que ya te ha gustado. ### En una frase, para recordarlo Un embedding es convertir el significado de algo en una dirección en un mapa de números, donde lo que se parece vive cerca. ¿Quieres que veamos un ejemplo práctico con algún caso que te interese, como cómo funciona en un buscador o en un chat con tus propios documentos? User prompt: Cómo almacenamos los embeddings en postgres Response: En PostgreSQL"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 17,
+      "similarity": 0.6172003098725448,
+      "text_rank": null,
+      "rrf_score": 0.015625,
+      "content": "nador, lo cual no tiene nada que ver con la experiencia adquirida en la ejecución de distintos programas. Ahora, piense en un juego cualquiera. La pregunta es ¿qué hacemos si quere- mos enseñar a otra persona a jugar? Lógicamente le explicamos lo que debe ha- cer; esto es, los pasos que tiene que seguir. Dicho de otra forma, le damos 2 cunso DE PRocRAM,q.cróN coN crc++ instrucciones de cómo debe de actuar. Esto es lo que hace un programa de orde- nador. Un programa no es nada más que una serie de instrucciones dadas al orde- nador en un lenguaje entendido por é1, para decirle exactamente lo que queremos hacer. Si el ordenador no entiende alguna instrucción. lo comunicará mediante un mensaje de error. LENGUAJES DE PROGRAMACION Un programa tiene que escribirse en un lenguaje entendible por el ordenador. Desde el punto de vista físico, un ordenador es una máquina electrónica. Los ele- mentos físicos (memoria, unidad de proceso, etc.) de que dispone el ordenador pa- ra representar los datos son de tipo binario; esto es, cada elemento puede diferenciar dos estados (dos niveles de voltaje). Cada estado se denomina genéri- camente bit y se simboliza por 0 o 1. Por lo tanto, para representar y manipular in- formación numérica, alfabética y alfanumérica se emplean cadenas de bits. Según esto, se denomina byte a la cantidad de informacién empleada por un ordenador para representar un caráctey generalmente tn byte es una cadena de ocho bi¡s. Así, por ejemplo, cuando un programa le dice"
+    },
+    {
+      "document_id": 3,
+      "filename": "curso-de-programacion-cc---fco-javier-ceballos.pdf",
+      "chunk_index": 318,
+      "similarity": 0.6128653239785558,
+      "text_rank": null,
+      "rrf_score": 0.015384615384615385,
+      "content": "yces de memoria\\\\n\", nbyLes) ; a\" t Observe que el número de bytes que hay que asignar dinámicamenfe a pa es el número de elementos del array por el tamaño de un elemento y que después de invocar a la función malloc verificamos si ha sido posible realizar la asignación de memoria solicitada. Si el valor devuelto por malloc es un puntero nulo (valor NULL) quiere decir que la asignación de memoria no se ha podido rcaIizar. La función malloc devuelve la dirección d del bloque de memoria asignado. cAPÍTULo7: PUNTERos 247 free \\#include \\<stdlib.h\\> void free( void \\*vpuntero ) ¡ Conpatibilidao': ANSI, UNIX y MS-DOS La función free libera un bloque de memoria asignado por las funciones ma- lloc, calloc o realloc (éstas dos últimas, las veremos a continuación). Si el puntero que referencia el bloque de memoria que deseamos liberar es nulo, se ignora. Si la memoria liberada por free no ha sido previamente asignada con malloc, calloc o realloc, se pueden producir erores durante la ejecución del programa. Por ejemplo, si a un puntero le asignamos la dirección de un array estático, ese espacio de memoria no hay que liberarlo. El siguiente ejemplo es otra versión del ejemplo anterior, que además de asig- nar un bloque de memoria,ttiliza la función free para liberarlo. Es un buen estilo de programación liberar la memoria asignada cuando ya no se necesite (en el sis- tema operativo MS-DOS la memoria no liberada crea lagunas de memoria o fugas de memoria; esto es, los bloques de memoria"
+    }
+  ]
+}
+
+
