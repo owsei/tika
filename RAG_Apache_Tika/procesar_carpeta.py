@@ -9,6 +9,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi import Query
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
+from api.app.llm_service import generate_embedding
 
 logger = logging.getLogger(__name__)
 
@@ -269,19 +270,3 @@ async def extract_document(file: UploadFile = File(...),procesar_embeddings: boo
                 "stored": False
             }
 
-
-def main():
-    parser = argparse.ArgumentParser(description="Procesar carpeta de documentos")
-    parser.add_argument("folder", type=str, help="Ruta de la carpeta a procesar")
-    args = parser.parse_args()
-
-    folder_path = args.folder
-
-    if not os.path.isdir(folder_path):
-        raise ValueError(f"La ruta {folder_path} no es una carpeta válida")
-
-    for filename in os.listdir(folder_path):
-        file_path = os.path.join(folder_path, filename)
-        
-        if os.path.isfile(file_path):
-            extract_document(file_path)

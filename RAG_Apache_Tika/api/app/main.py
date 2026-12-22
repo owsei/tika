@@ -1006,34 +1006,47 @@ async def ask_documents(
 
 @app.get("/ai/models")
 async def list_rag_models():
+    print(f"Getting available chat models from LLM_URL: {LLM_URL}")
+    models = await get_available_chat_models()
+    return {
+        "chat_model": get_global_chat_model(),
+        "embed_model": EMBED_MODEL,
+        "modelos": [
+            {"id": index, "nombre": model, "modelo": model}
+            for index, model in enumerate(models, start=1)
+        ],
+    }
+
+
+async def get_available_chat_models() -> list[str]:
+    if not LLM_URL:
+        raise HTTPException(status_code=503, detail="LLM_URL no está configurada.")
     try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT id, nombre, modelo
-                    FROM modelos_rag
-                    WHERE activo
-                    ORDER BY orden, nombre, id
-                    """
-                )
-                rows = cur.fetchall()
-
-        modelos=[]
-        for row in rows:
-            modelos.append({"id": row[0], "nombre": row[1], "modelo": row[2]})
-
-        return {
-            "chat_model": get_global_chat_model(),
-            "embed_model": EMBED_MODEL,
-            "modelos": modelos
-        }
-    except psycopg.Error as error:
-        logger.error("No se pudo consultar modelos_rag: %s", type(error).__name__)
+        ur_models= LLM_URL + "/models"
+        print(f"Consulting available chat models from {ur_models}")
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(ur_models)
+            response.raise_for_status()
+            payload = response.json()
+            print(f"Available chat models payload: {payload}")
+    except (httpx.HTTPError, ValueError) as error:
+        print(f"Error occurred while consulting available chat models: {error}")
         raise HTTPException(
             status_code=503,
-            detail="No se pudo consultar modelos_rag; comprueba que la tabla esté creada y accesible.",
+            detail="No se pudieron consultar los modelos del proveedor.",
         ) from error
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get("data"), list)
+        or any(
+            not isinstance(item, dict)
+            or not isinstance(item.get("id"), str)
+            or not item["id"].strip()
+            for item in payload["data"]
+        )
+    ):
+        raise HTTPException(status_code=502, detail="El proveedor devolvió un catálogo de modelos inválido.")
+    return [item["id"] for item in payload["data"]]
 
 @app.put("/ai/models/default")
 async def set_global_chat_model(
@@ -1045,16 +1058,12 @@ async def set_global_chat_model(
         raise HTTPException(status_code=400, detail="El modelo de chat no puede contener solo espacios.")
     if not selected_model and not environment_model:
         raise HTTPException(status_code=503, detail="No hay CHAT_MODEL de entorno al que restablecer.")
+    if selected_model and selected_model not in await get_available_chat_models():
+        raise HTTPException(status_code=400, detail="El modelo no existe en el catálogo del proveedor.")
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
                 if selected_model:
-                    cur.execute(
-                        "SELECT modelo FROM modelos_rag WHERE modelo = %s AND activo FOR SHARE",
-                        (selected_model,),
-                    )
-                    if cur.fetchone() is None:
-                        raise HTTPException(status_code=400, detail="El modelo no está activo o no existe en modelos_rag.")
                     cur.execute(
                         """
                         INSERT INTO configuracion_rag (id, chat_model) VALUES (1, %s)

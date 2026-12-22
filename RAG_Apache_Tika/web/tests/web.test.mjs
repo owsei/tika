@@ -53,6 +53,7 @@ test("el combo guarda globalmente, espera confirmación y no envía preferencias
   const window = browser();
   const get = (id) => window.document.getElementById(id);
   await settle(window);
+  assert.deepEqual(Array.from(get("chat-model").options, (option) => option.value), ["", "global-a", "global-b"]);
   assert.equal(get("chat-model").value, "global-a");
   get("chat-model").value = "global-b";
   get("chat-model").dispatchEvent(new window.Event("change"));

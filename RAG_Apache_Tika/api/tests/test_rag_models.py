@@ -34,16 +34,46 @@ class RagModelEndpointTests(unittest.TestCase):
             item.start()
             self.addCleanup(item.stop)
 
-    def test_catalog_lists_active_models_and_only_public_configuration(self):
-        self.cursor.fetchall.return_value = [(7, "Modelo de prueba", "test-chat:9b")]
-        response = self.client.get("/ai/models")
+    def test_catalog_lists_provider_models_and_only_public_configuration(self):
+        with patch.object(main, "get_available_chat_models", new_callable=AsyncMock, return_value=["test-chat:9b", "other"]):
+            response = self.client.get("/ai/models")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {
             "chat_model": "default-chat",
             "embed_model": "fixed-embedding",
-            "modelos": [{"id": 7, "nombre": "Modelo de prueba", "modelo": "test-chat:9b"}],
+            "modelos": [
+                {"id": 1, "nombre": "test-chat:9b", "modelo": "test-chat:9b"},
+                {"id": 2, "nombre": "other", "modelo": "other"},
+            ],
         })
-        self.assertIn("WHERE activo", self.cursor.execute.call_args.args[0])
+        main.get_db_connection.assert_not_called()
+
+    def test_provider_catalog_uses_openai_models_endpoint_and_reports_failures(self):
+        def handler(request):
+            self.assertEqual(str(request.url), "http://llm.test/v1/models")
+            return httpx.Response(200, json={"data": [{"id": "test-chat:9b"}, {"id": "other"}]})
+
+        client_class = httpx.AsyncClient
+        with (
+            patch.object(main, "LLM_URL", "http://llm.test/v1/"),
+            patch.object(main.httpx, "AsyncClient", side_effect=lambda **kwargs: client_class(transport=httpx.MockTransport(handler), **kwargs)),
+        ):
+            response = self.client.get("/ai/models")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([model["modelo"] for model in response.json()["modelos"]], ["test-chat:9b", "other"])
+
+        for data in [{"data": [{"name": "missing-id"}]}, {"data": "invalid"}]:
+            with (
+                self.subTest(data=data),
+                patch.object(main, "LLM_URL", "http://llm.test/v1"),
+                patch.object(main.httpx, "AsyncClient", side_effect=lambda **kwargs: client_class(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=data)), **kwargs)),
+            ):
+                self.assertEqual(self.client.get("/ai/models").status_code, 502)
+        with (
+            patch.object(main, "LLM_URL", "http://llm.test/v1"),
+            patch.object(main.httpx, "AsyncClient", side_effect=lambda **kwargs: client_class(transport=httpx.MockTransport(lambda request: httpx.Response(503)), **kwargs)),
+        ):
+            self.assertEqual(self.client.get("/ai/models").status_code, 503)
 
     def test_selected_model_is_validated_and_passed_without_changing_defaults(self):
         self.cursor.fetchone.return_value = ("test-chat:9b",)
@@ -72,33 +102,38 @@ class RagModelEndpointTests(unittest.TestCase):
         main.ask_question.assert_not_awaited()
 
     def test_global_selection_is_validated_and_saved_atomically(self):
-        self.cursor.fetchone.return_value = ("test-chat:9b",)
-        response = self.client.put("/ai/models/default", params={"chat_model": "test-chat:9b"})
+        with patch.object(main, "get_available_chat_models", new_callable=AsyncMock, return_value=["test-chat:9b"]):
+            response = self.client.put("/ai/models/default", params={"chat_model": "test-chat:9b"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"chat_model": "test-chat:9b", "embed_model": "fixed-embedding"})
-        self.assertIn("FOR SHARE", self.cursor.execute.call_args_list[0].args[0])
         self.assertIn("ON CONFLICT", self.cursor.execute.call_args.args[0])
         self.assertEqual(self.cursor.execute.call_args.args[1], ("test-chat:9b",))
         main.ask_question.assert_not_awaited()
 
     def test_global_selection_rejects_unknown_inactive_and_blank_names(self):
-        self.cursor.fetchone.return_value = None
-        for value in ["unknown-model", "inactive-model", "   "]:
-            with self.subTest(value=value):
-                response = self.client.put("/ai/models/default", params={"chat_model": value})
-                self.assertEqual(response.status_code, 400)
+        with patch.object(main, "get_available_chat_models", new_callable=AsyncMock, return_value=["test-chat:9b"]):
+            for value in ["unknown-model", "inactive-model", "   "]:
+                with self.subTest(value=value):
+                    response = self.client.put("/ai/models/default", params={"chat_model": value})
+                    self.assertEqual(response.status_code, 400)
         self.assertFalse(any("INSERT INTO" in call.args[0] for call in self.cursor.execute.call_args_list))
+
+    def test_global_selection_does_not_save_when_provider_is_unavailable(self):
+        with patch.object(main, "get_available_chat_models", new_callable=AsyncMock, side_effect=main.HTTPException(status_code=503, detail="Proveedor no disponible")):
+            response = self.client.put("/ai/models/default", params={"chat_model": "test-chat"})
+        self.assertEqual(response.status_code, 503)
+        main.get_db_connection.assert_not_called()
 
     def test_global_reset_restores_environment_and_database_errors_are_explicit(self):
         response = self.client.put("/ai/models/default", params={"chat_model": ""})
         self.assertEqual(response.json()["chat_model"], "default-chat")
         self.cursor.execute.assert_called_once_with("DELETE FROM configuracion_rag WHERE id = 1")
         main.get_db_connection.side_effect = psycopg.OperationalError("database unavailable")
-        self.assertEqual(self.client.put("/ai/models/default", params={"chat_model": "test-chat"}).status_code, 503)
+        with patch.object(main, "get_available_chat_models", new_callable=AsyncMock, return_value=["test-chat"]):
+            self.assertEqual(self.client.put("/ai/models/default", params={"chat_model": "test-chat"}).status_code, 503)
 
     def test_database_failure_is_explicit_for_catalog_and_selection(self):
         main.get_db_connection.side_effect = psycopg.OperationalError("database unavailable")
-        self.assertEqual(self.client.get("/ai/models").status_code, 503)
         response = self.client.post("/ai/askRAG", params={"question": "Pregunta", "chat_model": "test-chat"})
         self.assertEqual(response.status_code, 503)
         main.ask_question.assert_not_awaited()
@@ -113,30 +148,29 @@ class GlobalChatModelTests(unittest.IsolatedAsyncioTestCase):
         connection.cursor.return_value.__enter__.return_value = cursor
 
         def execute(sql, params=None):
-            if "SELECT modelo FROM modelos_rag" in sql:
-                state["row"] = (params[0],)
-            elif "INSERT INTO configuracion_rag" in sql:
+            if "INSERT INTO configuracion_rag" in sql:
                 state["model"] = params[0]
             elif "DELETE FROM configuracion_rag" in sql:
                 state["model"] = None
-            elif "SELECT c.chat_model" in sql:
-                state["row"] = (state["model"], True) if state["model"] else None
+            elif "SELECT chat_model" in sql:
+                state["row"] = (state["model"],) if state["model"] else None
 
         cursor.execute.side_effect = execute
         cursor.fetchone.side_effect = lambda: state["row"]
         requests = []
 
         async def ollama(request):
-            self.assertEqual(request.url.path, "/api/generate")
+            self.assertEqual(request.url.path, "/v1/chat/completions")
             payload = json.loads(request.content)
             requests.append(payload["model"])
-            return httpx.Response(200, json={"response": payload["model"]})
+            return httpx.Response(200, json={"choices": [{"message": {"content": payload["model"]}}]})
 
         client_class = httpx.AsyncClient
         row = (1, "prueba.txt", 0, "Texto de prueba", 0.9, 0.5, 0.1)
         with (
-            patch.dict(os.environ, {"CHAT_MODEL": "environment-chat", "LLM_URL": "http://ollama.test"}),
+            patch.dict(os.environ, {"CHAT_MODEL": "environment-chat", "LLM_URL": "http://ollama.test/v1"}),
             patch.object(main, "CHAT_MODEL", "environment-chat"),
+            patch.object(main, "get_available_chat_models", new_callable=AsyncMock, return_value=["global-a", "global-b"]),
             patch.object(main, "get_db_connection", return_value=connection),
             patch.object(model_config.psycopg, "connect", return_value=connection),
             patch.object(llm_service.httpx, "AsyncClient", side_effect=lambda **kwargs: client_class(transport=httpx.MockTransport(ollama), **kwargs)),
@@ -161,22 +195,15 @@ class GlobalChatModelTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(await llm_service.generate_response("Restablecido"), "environment-chat")
         self.assertEqual(requests, ["global-a", "global-a", "global-b", "environment-chat"])
 
-    async def test_inactive_global_model_blocks_generation_but_catalog_can_still_show_it(self):
+    async def test_global_model_does_not_depend_on_rag_catalog(self):
         cursor = MagicMock()
         connection = MagicMock()
         connection.__enter__.return_value = connection
         connection.cursor.return_value.__enter__.return_value = cursor
-        cursor.fetchone.return_value = ("inactive-chat", False)
-        factory = MagicMock(return_value=connection)
-        with self.assertRaises(main.HTTPException) as raised:
-            model_config.get_global_chat_model(factory)
-        self.assertEqual(raised.exception.status_code, 503)
-        self.assertEqual(model_config.get_global_chat_model(factory, require_active=False), "inactive-chat")
-        cursor.fetchone.return_value = None
-        with patch.dict(os.environ, {"CHAT_MODEL": ""}):
-            with self.assertRaises(main.HTTPException):
-                model_config.get_global_chat_model(factory)
-            self.assertEqual(model_config.get_global_chat_model(factory, require_active=False), "")
+        cursor.fetchone.return_value = ("provider-chat",)
+        with patch.object(model_config.psycopg, "connect", return_value=connection):
+            self.assertEqual(model_config.get_global_chat_model(), "provider-chat")
+        self.assertNotIn("modelos_rag", cursor.execute.call_args.args[0])
 
 class RagModelPropagationTests(unittest.IsolatedAsyncioTestCase):
     async def test_rag_passes_selected_model_to_reranking_and_answer_only(self):

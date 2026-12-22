@@ -1,7 +1,5 @@
 import logging
 import os
-from collections.abc import Callable
-
 import psycopg
 from fastapi import HTTPException
 
@@ -17,10 +15,9 @@ def get_global_chat_model() -> str:
                 logger.info("Consultando el modelo LLM global...")
                 cur.execute(
                     """
-                    SELECT c.chat_model, m.activo
-                    FROM configuracion_rag c
-                    JOIN modelos_rag m ON m.modelo = c.chat_model
-                    WHERE c.id = 1
+                    SELECT chat_model
+                    FROM configuracion_rag
+                    WHERE id = 1
                     """
                 )
                 row = cur.fetchone()
@@ -30,8 +27,6 @@ def get_global_chat_model() -> str:
         logger.error("No se pudo consultar el modelo global: %s", type(error).__name__)
         raise HTTPException(status_code=503, detail="No se pudo consultar la configuración global de modelos.") from error
     if row is not None:
-        if not row[1]:
-            raise HTTPException(status_code=503, detail="El modelo global está inactivo en modelos_rag. Selecciona otro modelo.")
         return row[0]
     model = os.getenv("CHAT_MODEL", "").strip()
     if not model:

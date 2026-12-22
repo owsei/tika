@@ -52,19 +52,19 @@ devolver configuracion sensible.
 
 - La cabecera muestra un selector de modelos de chat RAG y el modelo fijo de
   embeddings. El endpoint local `/app-config` consulta `/ai/models` y devuelve
-  unicamente los nombres y el catalogo publico de `modelos_rag`, sin URLs de
-  conexion ni credenciales. "Actualizar modelos" vuelve a consultar la tabla.
+  el catalogo obtenido de `LLM_URL/models` (normalmente `/v1/models`), sin URLs
+  de conexion ni credenciales. "Actualizar modelos" vuelve a consultar al proveedor.
 - El combo "Chat global" guarda el modelo en PostgreSQL mediante
   `PUT /ai/models/default?chat_model=...`. El cambio afecta a las siguientes
   consultas de chat de todos los usuarios, incluidas RAG y las pruebas de IA,
   y se conserva tras reiniciar. No se guarda una preferencia por navegador.
-- El servidor resuelve el modelo global en cada nueva consulta y lo envia a
-  Ollama en el campo JSON `model` de `/api/generate`; Ollama no recibe un campo
-  llamado `CHAT_MODEL`. Los embeddings permanecen sin cambios. Las consultas
-  RAG ya iniciadas conservan el modelo con el que empezaron.
-- Solo se pueden seleccionar modelos activos de `modelos_rag`. Si se desactiva
-  el modelo guardado como global, las generaciones fallan explicitamente hasta seleccionar
-  otro; el catalogo sigue disponible para poder cambiarlo.
+- El servidor resuelve el modelo global en cada nueva consulta y lo envia al
+  proveedor en el campo JSON `model` de `/chat/completions`. Los embeddings
+  permanecen sin cambios. Las consultas RAG ya iniciadas conservan el modelo
+  con el que empezaron.
+- Se puede seleccionar cualquier identificador devuelto por el proveedor.
+  Este catalogo puede incluir modelos de embeddings: selecciona un modelo
+  compatible con chat. Si el proveedor no esta disponible, se muestra un error.
 - "Usar CHAT_MODEL del entorno" elimina la seleccion global de PostgreSQL y
   restablece el valor de despliegue. No se reescribe el archivo `.env`.
   Los otros navegadores muestran el cambio al cargar o pulsar "Actualizar
@@ -135,38 +135,24 @@ las cuatro consultas de Ollama, parametros, archivos, errores, proxies HTTP
 con APIs simuladas locales y conversion
 segura de Markdown. No llaman a Ollama ni modifican documentos reales.
 
-## Catalogo de modelos RAG en PostgreSQL
+## Configuracion del modelo global
 
-Aplicar una vez la migracion aditiva desde la raiz del proyecto. Usa la base
-configurada en el contenedor PostgreSQL, que debe coincidir con `DATABASE_URL`:
+Aplicar las migraciones desde la raiz del proyecto. Usan la base configurada
+en el contenedor PostgreSQL, que debe coincidir con `DATABASE_URL`:
 
 ```powershell
 Get-Content -Raw .\api\migrations\001_modelos_rag.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Despues, registrar el modelo inicial con
-[`002_cargar_modelos_rag.sql`](../api/migrations/002_cargar_modelos_rag.sql):
-
-```powershell
-Get-Content -Raw .\api\migrations\002_cargar_modelos_rag.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-```
-
-Ambos scripts se pueden repetir. El segundo registra `gemma4:12b` si no existe,
-sin sobrescribir los nombres, el orden ni el estado de registros existentes.
-Para cargar otros modelos, anadir filas al `VALUES` con sus tags de Ollama.
-Tras ejecutar el script, pulsar "Actualizar modelos" en la web.
-
-Para habilitar la seleccion global persistente, aplicar tambien
-[`003_configuracion_rag.sql`](../api/migrations/003_configuracion_rag.sql)
-antes de iniciar la version actualizada de la API:
-
 ```powershell
 Get-Content -Raw .\api\migrations\003_configuracion_rag.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+Get-Content -Raw .\api\migrations\004_modelo_global_proveedor.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
 `configuracion_rag` guarda una unica fila con el modelo global, referenciado a
-`modelos_rag`. Sin esa fila se utiliza `CHAT_MODEL` del entorno. Para restablecer
-ese valor mediante la API:
+un identificador de `/v1/models`. La migracion 004 elimina la clave foranea a
+`modelos_rag` y conserva el modelo guardado. Sin esa fila se utiliza
+`CHAT_MODEL` del entorno. Para restablecer ese valor mediante la API:
 
 ```powershell
 Invoke-RestMethod -Method Put -Uri "http://localhost:8080/api/ai/models/default?chat_model="
@@ -174,31 +160,10 @@ Invoke-RestMethod -Method Put -Uri "http://localhost:8080/api/ai/models/default?
 
 Esta ruta tambien tiene su pagina "Cambiar modelo global" en el menu Sistema.
 Las llamadas directas antiguas a `/ai/askRAG` que especifican `chat_model`
-siguen admitiendo una seleccion explicita para esa peticion; la web no envia
-ese parametro y utiliza siempre la configuracion global.
-
-Dar de alta modelos de **chat** mediante SQL, por ejemplo desde pgAdmin:
-
-```sql
-INSERT INTO modelos_rag (nombre, modelo, orden)
-VALUES ('Gemma 4 12B', 'gemma4:12b', 10)
-ON CONFLICT (modelo) DO UPDATE
-SET nombre = EXCLUDED.nombre, activo = true, orden = EXCLUDED.orden;
-
-SELECT id, nombre, modelo, activo, orden FROM modelos_rag ORDER BY orden, nombre;
-
--- Retirar una opcion sin borrar su registro:
-UPDATE modelos_rag SET activo = false WHERE modelo = 'gemma4:12b';
-```
-
-`nombre` es la etiqueta visible; `modelo` es el nombre exacto de Ollama, incluido
-su tag. `activo` permite ocultar una opcion y `orden` determina su posicion.
-No se descargan modelos automaticamente: deben estar instalados en el servidor
-Ollama configurado por `LLM_URL`. No registrar aqui modelos de embeddings.
-El modelo guardado en `configuracion_rag` debe seguir activo: selecciona otro
-antes de desactivarlo o borrarlo. La clave foranea impide borrar un modelo
-mientras sea el global. La opcion de entorno permite restablecer el valor
-inicial del despliegue, que puede no figurar en el catalogo.
+siguen validando ese parametro contra los modelos activos de `modelos_rag`;
+la web no envia ese parametro y utiliza siempre la configuracion global.
+La opcion de entorno permite restablecer el valor inicial del despliegue,
+que puede no figurar en el catalogo del proveedor.
 
 El modelo seleccionado se utiliza para la respuesta y para el reranking RAG
 cuando este esta habilitado. Cada respuesta incluye `chat_model` y la web
