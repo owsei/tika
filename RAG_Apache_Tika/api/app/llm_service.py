@@ -21,10 +21,10 @@ async def generate_response(prompt: str, *, model: str | None = None) -> str:
         ]
     }
     
-    
+    url_completions = f"{os.getenv('LLM_URL')}/chat/completions"
     async with httpx.AsyncClient(timeout=180) as client:
         response = await client.post(
-            f"{os.getenv('LLM_URL')}/chat/completions",
+            url_completions,
             headers={"Content-Type": "application/json"},
             json=payload
         )

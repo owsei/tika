@@ -39,7 +39,58 @@ curl http://petersoft.ddns.net:1234/v1/embeddings \
 curl http://petersoft.ddns.net:1234/api/v1/chat \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "lfm2.5-8b-a1b",
+    "model": "qwen4-35b-a3b",
     "system_prompt": "",
     "input": "¿Cuál es tu color favorito?"
 }'
+
+### Ollama Chat Completion
+
+curl http://localhost:11434/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemma4:e4b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "¿que es apache tika?"
+      }
+    ],
+    "stream": false
+  }'
+
+### Ollama Embeddings
+
+curl http://localhost:11434/v1/embeddings \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "nomic-embed-text",
+    "input": "hola"
+}'
+
+###
+curl http://localhost:11434/api/tags
+
+###
+curl http://localhost:11434/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemma4:e4b",
+    "prompt": "hola",
+    "stream": false
+  }'
+
+
+###
+
+curl http://localhost:1234/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "meta/muse-glimmer-1.5",
+    "messages": [
+      {
+        "role": "user",
+        "content": "sabes que es apache tika?"
+      }
+    ]
+  }'

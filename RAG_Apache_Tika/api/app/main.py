@@ -31,7 +31,7 @@ DOCLING_URL = os.getenv("DOCLING_URL", "http://localhost:5001")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://tika_user:tika_pass@localhost:5432/tika_db"
+    "postgresql://tika_user:tika_pass@localhost:5433/tika_db"
 )
 
 MAX_FILE_SIZE = 25 * 1024 * 1024
@@ -97,10 +97,15 @@ async def evaluate_relevance(question: str, content: str) -> bool:
 @app.get("/")
 async def default():
     print("Default endpoint called")
+    try: 
+        conn = get_db_connection()
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail=str(error))
+
     return {
         "message": "Welcome to the Document Processing API",
         "LLM_URL": LLM_URL,
-        "chat_model": get_global_chat_model(get_db_connection, require_active=False),
+        "chat_model": get_global_chat_model(),
         "embed_model": EMBED_MODEL
     }
 
@@ -147,7 +152,8 @@ async def database_health():
 
 @app.post("/ai/test")
 async def test_ai():
-    chat_model = get_global_chat_model(get_db_connection)
+    print("Testing AI endpoint called")
+    chat_model = get_global_chat_model()
     print(f"Ollama URL: {LLM_URL}")
     print(f"Testing AI with model: {chat_model}")
     
@@ -201,7 +207,6 @@ async def test_chunking():
             for i, chunk in enumerate(chunks)
         ]
     }
-
 
 @app.get("/ai/relevance/test")
 async def test_relevance():
@@ -968,7 +973,7 @@ async def ask_documents(
         """
 
         # 6. Generar la respuesta con el modelo global
-        chat_model = get_global_chat_model(get_db_connection)
+        chat_model = get_global_chat_model()
         answer = await generate_response(prompt, model=chat_model)
 
         # 7. Devolver respuesta y fuentes utilizadas
@@ -1013,13 +1018,15 @@ async def list_rag_models():
                     """
                 )
                 rows = cur.fetchall()
+
+        modelos=[]
+        for row in rows:
+            modelos.append({"id": row[0], "nombre": row[1], "modelo": row[2]})
+
         return {
-            "chat_model": get_global_chat_model(get_db_connection),
+            "chat_model": get_global_chat_model(),
             "embed_model": EMBED_MODEL,
-            "modelos": [
-                {"id": row[0], "nombre": row[1], "modelo": row[2]}
-                for row in rows
-            ],
+            "modelos": modelos
         }
     except psycopg.Error as error:
         logger.error("No se pudo consultar modelos_rag: %s", type(error).__name__)
@@ -1116,7 +1123,7 @@ async def ai_askRAG(
             if available_model is None:
                 raise HTTPException(status_code=400, detail="El modelo no está activo o no existe en modelos_rag.")
         else:
-            selected_model = get_global_chat_model(get_db_connection)
+            selected_model = get_global_chat_model()
         if not selected_model:
             raise HTTPException(status_code=503, detail="No hay un modelo de chat configurado.")
 

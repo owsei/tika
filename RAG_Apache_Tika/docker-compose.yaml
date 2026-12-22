@@ -13,7 +13,6 @@ services:
       - "8080:8080"
     environment:
       API_UPSTREAM: http://api:8000
-      OLLAMA_UPSTREAM: ${LLM_URL:-http://ollama:11434}
     depends_on:
       api:
         condition: service_started
@@ -49,8 +48,8 @@ services:
   # Base de datos documental
   postgres:
     image: pgvector/pgvector:pg17
-    container_name: tika-postgres
-    hostname: tika-postgres
+    container_name: postgres
+    hostname: postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -65,7 +64,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
     networks:
       - tika-net
 
@@ -86,8 +84,8 @@ services:
     build:
       context: ./api
       dockerfile: dockerfile
-    container_name: tika-api
-    hostname: tika-api
+    container_name: api
+    hostname: api
     restart: unless-stopped
     user: "${UID}:${GID}"
     ports:
@@ -114,59 +112,61 @@ services:
     networks:
       - tika-net
 
-  # ollama:
-  #   build:
-  #     context: ./ollama
-  #     dockerfile: dockerfile
-  #   container_name: ollama
-  #   hostname: ollama
-  #   restart: unless-stopped
-  #   dns:
-  #     - 1.1.1.1
-  #     - 8.8.8.8
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   environment:
-  #     # Mantiene los modelos cargados en memoria por 24 horas (evita tiempos de carga lentos entre peticiones)
-  #     - OLLAMA_KEEP_ALIVE=30m
-  #     # Permite cargar qwen2.5-coder y nomic-embed-text al mismo tiempo en memoria sin que uno expulse al otro
-  #     - OLLAMA_MAX_LOADED_MODELS=2
-  #     # Permite procesar varias peticiones en paralelo
-  #     - OLLAMA_NUM_PARALLEL=2
-  #     # Reduce el consumo de VRAM/RAM del contexto a la mitad sin perder casi calidad
-  #     - OLLAMA_FLASH_ATTENTION=1
-  #     # Permite que el modelo qwen2.5-coder se cargue en VRAM y nomic-embed-text en RAM
-  #     # - OLLAMA_MODEL_MEMORY_CONFIG=qwen3.5:9b=vram,nomic-embed-text=ram
-  #     # Comprimir la caché de claves/valores para reducir el uso de memoria
-  #     - OLLAMA_KV_CACHE_TYPE=q8_0
-  #     # URL DE OLLAMA Y MODELOS A UTILIZAR
-  #     - LLM_URL=${LLM_URL}
-  #     # MODELOS A UTILIZAR
-  #     - CHAT_MODEL=${CHAT_MODEL}
-  #     # MODELO DE EMBEDDING A UTILIZAR
-  #     - EMBED_MODEL=${EMBED_MODEL}
-  #     - OLLAMA_DEBUG=1
-  #     - CUDA_ERROR_LEVEL=50
-  #     - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-  #     - OLLAMA_MODEL=gemma4:e4b
-  #     - OLLAMA_CONTEXT_LENGTH=4096
-  #   deploy:
-  #     resources:
-  #       reservations:
-  #         devices:
-  #           - driver: nvidia
-  #             count: all
-  #             capabilities: [gpu]
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "ollama list | grep -q 'gemma4:e4b' && ollama list | grep -q 'nomic-embed-text'"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 60
-  #     start_period: 10s
-  #   networks:
-  #     - tika-net
+  ollama:
+    build:
+      context: ./ollama
+      dockerfile: dockerfile
+    container_name: ollama
+    hostname: ollama
+    restart: unless-stopped
+    gpus: all
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      # Número de hilos que Ollama utilizará para procesar peticiones
+      - OLLAMA_NUM_THREADS=8
+      # Mantiene los modelos cargados en memoria por 24 horas (evita tiempos de carga lentos entre peticiones)
+      - OLLAMA_KEEP_ALIVE=30m
+      # Permite cargar qwen2.5-coder y nomic-embed-text al mismo tiempo en memoria sin que uno expulse al otro
+      - OLLAMA_MAX_LOADED_MODELS=2
+      # Permite procesar varias peticiones en paralelo
+      - OLLAMA_NUM_PARALLEL=2
+      # Reduce el consumo de VRAM/RAM del contexto a la mitad sin perder casi calidad
+      - OLLAMA_FLASH_ATTENTION=1
+      # Permite que el modelo qwen2.5-coder se cargue en VRAM y nomic-embed-text en RAM
+      # - OLLAMA_MODEL_MEMORY_CONFIG=qwen3.5:9b=vram,nomic-embed-text=ram
+      # Comprimir la caché de claves/valores para reducir el uso de memoria
+      - OLLAMA_KV_CACHE_TYPE=q8_0
+      # URL DE OLLAMA Y MODELOS A UTILIZAR
+      - LLM_URL=${LLM_URL}
+      # MODELOS A UTILIZAR
+      - CHAT_MODEL=${CHAT_MODEL}
+      # MODELO DE EMBEDDING A UTILIZAR
+      - EMBED_MODEL=${EMBED_MODEL}
+      - OLLAMA_DEBUG=1
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - OLLAMA_MODEL=gemma4:e4b
+      - OLLAMA_CONTEXT_LENGTH=32000
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q 'gemma4:e4b' && ollama list | grep -q 'nomic-embed-text'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+    networks:
+      - tika-net
 
 networks:
   tika-net:
